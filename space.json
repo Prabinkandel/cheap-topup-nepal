@@ -1,0 +1,8 @@
+{
+  "description": "Cheap TopUp Nepal \u2014 cheap gaming top-ups and subscriptions in Nepal, with package selection, player ID entry, cart, order preview and WhatsApp checkout.",
+  "entry": "client/dist/index.html",
+  "name": "Cheap TopUp",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "digi-game-arena-best-version"
+}
