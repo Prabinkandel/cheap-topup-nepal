@@ -178,7 +178,7 @@ export function App({ initialView }: { initialView?: View }) {
   }, [cartOpen, subSheet]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
       <header className="sticky top-0 z-40 bg-[var(--bg)]/90 pt-safe backdrop-blur">
         <div className="mx-auto flex h-[60px] max-w-7xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-4">
           <button type="button" onClick={goHome} className="flex min-w-0 items-center gap-2 text-left" aria-label="Cheap TopUp Nepal home">
@@ -388,10 +388,10 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
   const recentGames = recent.flatMap((slug) => { const g = GAMES.find((x) => x.slug === slug); return g ? [g] : []; });
 
   return (
-    <main className="mx-auto max-w-7xl px-3 sm:px-4">
+    <main className="mx-auto w-full min-w-0 max-w-7xl px-3 sm:px-4">
       <section className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 pb-4 pt-4 sm:mt-5 sm:px-7 sm:py-6">
-        <div className="grid items-center gap-4 sm:grid-cols-[1.1fr_0.9fr] sm:gap-6">
-          <div>
+        <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:gap-6">
+          <div className="min-w-0">
             <p className="hidden w-fit items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--ink)] sm:flex">
               <Zap className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden /> Player ID delivery · No password, ever
             </p>
@@ -413,9 +413,17 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             </div>
             {!query && spotifyOffer() && (
               <button type="button" onClick={() => onSub(SUBSCRIPTIONS.find(s => s.brand === "Spotify")!)}
-                className="mt-3 flex w-full max-w-lg items-center justify-between gap-2 rounded-xl bg-[#143327] px-3 py-3 text-left text-sm font-bold text-white">
-                <span><span className="block text-xs font-extrabold text-[#85f6ac]">3-DAY OFFER · ENDS JAN 5</span>Spotify Premium · 1 month</span>
-                <span className="shrink-0 text-right"><del className="block text-xs text-white/75">Rs. 350</del>Rs. 250 →</span>
+                className="mt-3 flex w-full max-w-lg items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--peach-soft)] p-3 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)]/50 active:scale-[0.99]">
+                <span aria-hidden className="h-11 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                <span className="min-w-0 flex-1">
+                  <span className="inline-block rounded bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[var(--on-accent)]">3-Day Offer · Ends Jan 5</span>
+                  <span className="font-display mt-1 block truncate text-sm font-extrabold text-[var(--ink-deep)] sm:text-[15px]">Spotify Premium · 1 month</span>
+                </span>
+                <span className="shrink-0 text-right leading-tight">
+                  <del className="block text-xs font-bold text-[var(--dim)]">Rs. 350</del>
+                  <span className="font-display block text-base font-extrabold text-[var(--accent-text)]">Rs. 250</span>
+                </span>
+                <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-sm font-extrabold text-[var(--accent)]">→</span>
               </button>
             )}
             {!query && (
@@ -495,8 +503,8 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
         </section>
       )}
 
-      <div className="lg:grid lg:grid-cols-[212px_minmax(0,1fr)] lg:gap-7">
-        <div className="lg:pt-6">
+      <div className="min-w-0 lg:grid lg:grid-cols-[212px_minmax(0,1fr)] lg:gap-7">
+        <div className="min-w-0 lg:pt-6">
           <div className="no-scrollbar -mx-3 mt-4 flex gap-2 overflow-x-auto px-3 pb-1 pr-6 lg:sticky lg:top-24 lg:mx-0 lg:mt-0 lg:flex-col lg:overflow-visible lg:px-0" role="tablist" aria-label="Product categories">
             {CATEGORIES.map((c) => (
               <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} onClick={() => setCat(c.id)}
@@ -552,7 +560,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             {deals.map(({ pack, game, save }) => game && (
               <button key={`${pack.game}-${pack.name}`} type="button" onClick={() => onGame(pack.game, pack.name)}
                 aria-label={`${game.name} ${pack.name}, ${rs(pack.price)}, save ${save}%`}
-                className="flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.98]">
+                className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.98]">
                 <img src={game.image} alt="" width={384} height={384} decoding="async" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
                 <span className="min-w-0 leading-tight">
                   <span className="block truncate text-[12px] font-extrabold text-[var(--ink-deep)]">{pack.name}</span>
