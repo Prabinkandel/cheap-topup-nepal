@@ -571,7 +571,7 @@ export function GuidePageView({ slug, onBack, onGuides }: {
               Browse top-ups
             </button>
           )}
-          <a href={waLink(`Hello Cheap TopUp Nepal! I have a question about: ${page.title}`)} target="_blank" rel="noreferrer"
+          <a href={waLink(["Namaste Cheap TopUp Nepal! 🙏", "Malaai yo baarema question chha:", "", `📄 Page: ${page.title}`, "Question: ", "", "Dhanyabad!"].join("\n"))} target="_blank" rel="noreferrer"
             className="font-display flex items-center justify-center gap-2 rounded-lg bg-[var(--wa)] py-3.5 font-extrabold text-white">
             <MessageCircle className="h-5 w-5" aria-hidden /> Ask on WhatsApp
           </a>

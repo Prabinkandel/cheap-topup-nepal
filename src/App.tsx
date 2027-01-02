@@ -43,6 +43,10 @@ const STATUS_LABEL: Record<string, string> = {
   processing: "Processing top-up", completed: "Completed", cancelled: "Cancelled",
 };
 const waLink = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+// Clean WhatsApp auto-text templates — every prefilled message uses these so
+// help, order and support messages always arrive neat and readable.
+const WA_HELP = ["Namaste Cheap TopUp Nepal! 🙏", "Malaai help chahiyo.", "", "Product: ", "Question: ", "", "Dhanyabad!"].join("\n");
+const WA_HELP_CHOOSING = ["Namaste Cheap TopUp Nepal! 🙏", "Kun pack kinne bhanera help chahiyo.", "", "Game / Product: ", "Budget: Rs. ", "", "Dhanyabad!"].join("\n");
 const packsFor = (slug: string): Pack[] => PACKS.filter((p) => p.game === slug).sort((a, b) => a.sort - b.sort);
 const fromPrice = (slug: string): number | null => {
   const ps = packsFor(slug);
@@ -197,7 +201,7 @@ export function App({ initialView }: { initialView?: View }) {
                 {label}
               </button>
             ))}
-            <a href={waLink("Hello Cheap TopUp Nepal! I need help with a top-up.")} target="_blank" rel="noreferrer"
+            <a href={waLink(WA_HELP)} target="_blank" rel="noreferrer"
               className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-[var(--dim)] transition hover:text-[var(--text)]"><WhatsAppLogo className="h-5 w-5" /> WhatsApp</a>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
@@ -205,7 +209,7 @@ export function App({ initialView }: { initialView?: View }) {
               className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold sm:flex lg:hidden">
               <PackageSearch className="h-4 w-4" aria-hidden /> Track
             </button>
-            <a href={waLink("Hello Cheap TopUp Nepal! I need help with a top-up.")} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
+            <a href={waLink(WA_HELP)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
               className="flex h-10 w-10 items-center justify-center transition active:scale-95">
               <WhatsAppLogo className="h-10 w-10" />
             </a>
@@ -253,7 +257,7 @@ export function App({ initialView }: { initialView?: View }) {
             </div>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--dim)]">Game top-ups and subscriptions delivered to your Player ID or email. Pay with eSewa, Khalti, FonePay or IME Pay — all prices in Nepali Rupees.</p>
             <div className="mt-3.5 flex flex-wrap gap-2">
-              <a href={waLink("Hello Cheap TopUp Nepal!")} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-extrabold text-[var(--on-accent)]"><WhatsAppLogo className="h-5 w-5" /> WhatsApp: +977 9840661406</a>
+              <a href={waLink(WA_HELP)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-sm font-extrabold text-[var(--on-accent)]"><WhatsAppLogo className="h-5 w-5" /> WhatsApp: +977 9840661406</a>
               <button type="button" onClick={() => go({ kind: "track" })} className="rounded-lg border border-[var(--border)] px-3.5 py-2 text-sm font-semibold text-[var(--ink)]">Track order</button>
               <button type="button" onClick={() => go({ kind: "admin" })} className="rounded-lg border border-[var(--border)] px-3.5 py-2 text-sm font-semibold text-[var(--dim)]">Admin</button>
             </div>
@@ -312,7 +316,7 @@ export function App({ initialView }: { initialView?: View }) {
               <n.icon className="h-5 w-5" aria-hidden /> {n.label}
             </button>
           ))}
-          <a href={waLink("Hello Cheap TopUp Nepal! I need help with a top-up.")} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
+          <a href={waLink(WA_HELP)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
             className="flex flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-[10px] font-bold text-[var(--dim)]">
             <WhatsAppLogo className="h-6 w-6" /> WhatsApp
           </a>
@@ -524,7 +528,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
           <div className="mt-4 hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:block">
             <p className="font-display text-sm font-extrabold text-[var(--ink-deep)]">Need help choosing?</p>
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Message us on WhatsApp — we reply with pack and payment details.</p>
-            <a href={waLink("Hello Cheap TopUp Nepal! I need help with a top-up.")} target="_blank" rel="noreferrer"
+            <a href={waLink(WA_HELP_CHOOSING)} target="_blank" rel="noreferrer"
               className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-[var(--wa)] px-4 py-2.5 text-sm font-bold text-white">
               <WhatsAppLogo className="h-5 w-5" /> WhatsApp us
             </a>
@@ -942,7 +946,7 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
         <div className="mt-5 max-w-xl rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-soft)] p-5">
           <p className="font-display text-lg font-extrabold">Coming Soon</p>
           <p className="mt-1 text-sm text-[var(--dim)]">{game.name} is not available to order yet. Message us on WhatsApp and we will notify you when it launches.</p>
-          <a href={waLink(`Hello Cheap TopUp Nepal! Please notify me when ${game.name} launches.`)} target="_blank" rel="noreferrer"
+          <a href={waLink(["Namaste Cheap TopUp Nepal! 🙏", `${game.name} launch bhayepachi malaai khabar garidinu hola.`, "", "Dhanyabad!"].join("\n"))} target="_blank" rel="noreferrer"
             className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-[var(--wa)] px-5 py-3.5 font-bold text-white">
             <WhatsAppLogo className="h-6 w-6" /> Notify me on WhatsApp
           </a>
@@ -1239,12 +1243,16 @@ function Checkout({ cart, total, onBack, onPlaced, onTrack, onQty, onRemove }: {
     }),
     onSuccess: (res) => {
       if (!res.ok) { setError(res.error || "Order could not be placed. Please try again."); return; }
-      const lines = ["Hello Cheap TopUp Nepal! I want to order:", `Order Code: ${res.code}`, "",
-        ...cart.flatMap((i, idx) => [`${idx + 1}. ${i.title} — ${i.pack} x${i.qty} — ${rs(i.price * i.qty)}`,
-          `   ${i.idLabel}: ${i.idValue}${i.zoneLabel && i.zoneValue ? ` | ${i.zoneLabel}: ${i.zoneValue}` : ""}`,
-          ...(i.inGameName ? [`   In-Game Name: ${i.inGameName}`] : [])]),
-        "", `Total: ${rs(res.totalNpr)}`, `Name: ${name.trim()}`, `Payment: ${paymentName(payment)}`,
-        "Please share payment details. Thank you!"];
+      const lines = ["Namaste Cheap TopUp Nepal! 🙏", "Ma order garna chahanchhu.", "",
+        `🧾 *Order Code:* ${res.code}`, "------------------------------",
+        ...cart.flatMap((i, idx) => [`*${idx + 1}. ${i.title}*`, `Package: ${i.pack}`, `Quantity: ${i.qty}`,
+          `${i.idLabel}: ${i.idValue}`,
+          ...(i.zoneLabel && i.zoneValue ? [`${i.zoneLabel}: ${i.zoneValue}`] : []),
+          ...(i.inGameName ? [`In-Game Name: ${i.inGameName}`] : []),
+          `Price: ${rs(i.price * i.qty)}`, ""]),
+        "------------------------------", `💰 *Total: ${rs(res.totalNpr)}*`,
+        `👤 Name: ${name.trim()}`, `💳 Payment: ${paymentName(payment)}`, "",
+        "Payment details pathaidinu hola. Dhanyabad!"];
       saveJSON("ct-last-order-v1", res.code);
       setPlaced({ code: res.code, total: res.totalNpr, text: lines.join("\n") });
       onPlaced();
@@ -1436,7 +1444,7 @@ function TrackPage({ onBack }: { onBack: () => void }) {
             <span className="text-sm text-[var(--dim)]">Total</span>
             <span className="font-display text-xl font-extrabold text-[var(--accent-text)]">{rs(order.totalNpr)}</span>
           </div>
-          <a href={waLink(`Hello Cheap TopUp Nepal! My order code is ${order.code}. Please update me on my order.`)} target="_blank" rel="noreferrer"
+          <a href={waLink(["Namaste Cheap TopUp Nepal! 🙏", "Mero order ko update chahiyo.", "", `🧾 Order Code: ${order.code}`, `💰 Total: ${rs(order.totalNpr)}`, "", "Dhanyabad!"].join("\n"))} target="_blank" rel="noreferrer"
             className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-[var(--wa)] py-3.5 font-bold text-white">
             <WhatsAppLogo className="h-6 w-6" /> Ask on WhatsApp
           </a>
@@ -1548,7 +1556,7 @@ function AdminPage({ onBack }: { onBack: () => void }) {
                 className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-sm font-semibold outline-none">
                 {Object.entries(STATUS_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
-              <a href={`https://wa.me/${o.customerWhatsapp.replace(/\D/g, "").replace(/^0/, "977")}?text=${encodeURIComponent(`Hello ${o.customerName}, about your Cheap TopUp Nepal order ${o.code} (${rs(o.totalNpr)}):`)}`}
+              <a href={`https://wa.me/${o.customerWhatsapp.replace(/\D/g, "").replace(/^0/, "977")}?text=${encodeURIComponent(["Namaste " + o.customerName + "! 🙏", "Cheap TopUp Nepal bata ho.", "", `🧾 Order Code: ${o.code}`, `💰 Total: ${rs(o.totalNpr)}`, ""].join("\n"))}`}
                 target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-2xl bg-[var(--wa)] px-3.5 py-2.5 text-sm font-bold text-white">
                 <WhatsAppLogo className="h-5 w-5" /> Message customer
               </a>
