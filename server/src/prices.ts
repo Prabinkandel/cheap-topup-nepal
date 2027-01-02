@@ -127,7 +127,7 @@ export const PRICES: Record<string, number> = {
   "sub:Netflix Subscription|Private Profile \u00b7 1 Screen \u00b7 1 Month": 555,
   "sub:Netflix Subscription|Personal Account \u00b7 8 Screen \u00b7 1 Month": 1799,
   "sub:Capcut Pro|Capcut Pro \u00b7 1 Month": 555,
-  "sub:Spotify Premium|1 Month \u00b7 Pre-activated": 350,
+  "sub:Spotify Premium|1 Month \u00b7 Pre-activated": 250,
   "sub:Spotify Premium|3 Month \u00b7 Pre-activated": 555,
   "sub:Canva Pro|Individual \u00b7 Canva Pro 2.0 Plan \u00b7 3 Year (will add in group)": 299,
   "sub:Canva Pro|Individual \u00b7 Canva Pro AI Plan \u00b7 3 Year": 999,
