@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { api, type ApiResponse } from "./api";
 import { GAMES, PACKS, SUBSCRIPTIONS, offerEnd, spotifyOffer, WHATSAPP_NUMBER, rs, type Game, type Pack, type Subscription } from "./catalog";
-import { GUIDE_PAGES, GuidePageView, GuidesHub } from "./guides";
+import { GUIDE_PAGES, GuidePageView, GuidesHub, guideBySlug } from "./guides";
 import payEsewa from "./assets/pay-esewa-logo-v3.webp";
 import payKhalti from "./assets/pay-khalti.webp";
 import payFonepay from "./assets/pay-fonepay.webp";
@@ -27,7 +27,7 @@ interface CartItem {
   idLabel: string; idValue: string; zoneLabel: string; zoneValue: string;
   inGameName: string; image: string;
 }
-import { origin, routeFor, viewAt, type View } from "./routes";
+import { origin, pathFor, routeFor, viewAt, SUB_SEO, type View } from "./routes";
 
 const PAYMENTS = [
   { id: "esewa", name: "eSewa", logo: payEsewa },
@@ -147,7 +147,7 @@ export function App({ initialView }: { initialView?: View }) {
   const setQtyAt = (i: number, qty: number) =>
     setCart((prev) => (qty <= 0 ? prev.filter((_, j) => j !== i) : prev.map((it, j) => (j === i ? { ...it, qty: Math.min(20, qty) } : it))));
   const go = (v: View) => {
-    const path = routeFor(v)?.path ?? "/";
+    const path = pathFor(v);
     if (path !== location.pathname || v.kind !== view.kind) history.pushState(v, "", path);
     setView(v);
     window.scrollTo({ top: 0 });
@@ -201,11 +201,11 @@ export function App({ initialView }: { initialView?: View }) {
             </span>
           </button>
           <nav aria-label="Main" className="mx-auto hidden items-center gap-1 lg:flex">
-            {([["Home", () => goHome(), view.kind === "home"], ["Guides", () => go({ kind: "guides" }), view.kind === "guides" || view.kind === "page"], ["Track order", () => go({ kind: "track" }), view.kind === "track"]] as const).map(([label, fn, active]) => (
-              <button key={label} type="button" onClick={fn} aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${active ? "bg-[var(--ink)] text-white" : "text-[var(--dim)] hover:text-[var(--ink)]"}`}>
+            {([["Home", "/", () => goHome(), view.kind === "home"], ["Guides", "/guides", () => go({ kind: "guides" }), view.kind === "guides" || view.kind === "page"], ["Track order", "/track", () => go({ kind: "track" }), view.kind === "track"]] as const).map(([label, href, fn, active]) => (
+              <a key={label} href={href} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); fn(); } }} aria-current={active ? "page" : undefined}
+                className={`rounded-lg px-3.5 py-2.5 text-sm font-semibold transition ${active ? "bg-[var(--ink)] text-white" : "text-[var(--dim)] hover:text-[var(--ink)]"}`}>
                 {label}
-              </button>
+              </a>
             ))}
             <a href={waLink(WA_HELP)} target="_blank" rel="noreferrer"
               className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-[var(--dim)] transition hover:text-[var(--text)]"><WhatsAppLogo className="h-5 w-5" /> WhatsApp</a>
@@ -231,13 +231,19 @@ export function App({ initialView }: { initialView?: View }) {
         </div>
       </header>
 
-      {view.kind === "home" && <Home recent={recent} favorites={favorites} onToggleFav={toggleFav} onGame={openGame} onSub={setSubSheet} onGuide={(slug) => go({ kind: "page", slug })} onGuides={() => go({ kind: "guides" })} />}
+      {view.kind === "home" && <Home recent={recent} favorites={favorites} onToggleFav={toggleFav} onGame={openGame} onSub={(slug) => go({ kind: "sub", slug })} onGuide={(slug) => go({ kind: "page", slug })} onGuides={() => go({ kind: "guides" })} />}
       {view.kind === "game" && (
         <GamePage key={`${view.slug}-${view.pack ?? ""}`} slug={view.slug} initialPack={view.pack}
           isFav={favorites.includes(view.slug)} onToggleFav={() => toggleFav(view.slug)}
           onBack={goHome} onGame={openGame} onAdd={addToCart}
           onBuyNow={(item) => { addToCart(item, true); go({ kind: "checkout" }); }}
           onOpenCart={() => setCartOpen(true)} />
+      )}
+      {view.kind === "sub" && (
+        <SubPage key={view.slug} slug={view.slug} onBack={goHome}
+          onSub={(slug) => go({ kind: "sub", slug })} onGame={openGame}
+          onAdd={(item) => { addToCart(item); setCartOpen(true); }}
+          onBuyNow={(item) => { addToCart(item, true); go({ kind: "checkout" }); }} />
       )}
       {view.kind === "checkout" && (
         <Checkout cart={cart} total={cartTotal} onBack={goHome} onPlaced={() => setCart([])}
@@ -252,7 +258,7 @@ export function App({ initialView }: { initialView?: View }) {
       )}
 
       <footer className="mt-10 border-t border-[var(--border)] bg-white text-[var(--text)]">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-9 sm:grid-cols-[1.2fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
               <LogoMark size="h-11 w-11" />
@@ -275,6 +281,17 @@ export function App({ initialView }: { initialView?: View }) {
             </div>
             <p className="mt-4 flex items-start gap-1.5 text-xs leading-relaxed text-[var(--dim)]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" aria-hidden /> We only use official ID-based top-up channels. We never ask for your password or login details.</p>
           </div>
+          <nav aria-label="Footer Popular top-ups">
+            <p className="font-display flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide text-[var(--ink-deep)]"><span aria-hidden className="h-4 w-1 rounded-full bg-[var(--accent)]" />Popular top-ups</p>
+            <ul className="mt-3 grid gap-1">
+              {GAMES.filter((g) => g.popular || g.slug === "tiktok-coins").map((g) => (
+                <li key={g.slug}><a href={"/games/" + g.slug} className="block py-2 text-[13px] font-medium text-[var(--dim)] transition hover:text-[var(--ink-deep)]">{g.name} {g.currency} top up</a></li>
+              ))}
+              {SUBSCRIPTIONS.slice(0, 4).map((sub) => (
+                <li key={sub.slug}><a href={"/subscriptions/" + sub.slug} className="block py-2 text-[13px] font-medium text-[var(--dim)] transition hover:text-[var(--ink-deep)]">{sub.name} price in Nepal</a></li>
+              ))}
+            </ul>
+          </nav>
           {(["Guides", "Information"] as const).map((group) => (
             <nav key={group} aria-label={`Footer ${group}`}>
               <p className="font-display flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide text-[var(--ink-deep)]"><span aria-hidden className="h-4 w-1 rounded-full bg-[var(--accent)]" />{group}</p>
@@ -282,11 +299,11 @@ export function App({ initialView }: { initialView?: View }) {
                 {GUIDE_PAGES.filter((pg) => pg.group === group).slice(0, group === "Guides" ? 6 : 10).map((pg) => (
                   <li key={pg.slug}>
                     <a href={"/guides/"+pg.slug}
-                      className="py-1 text-left text-[13px] font-medium text-[var(--dim)] transition hover:text-[var(--ink-deep)]">{pg.title}</a>
+                      className="block py-2 text-left text-[13px] font-medium text-[var(--dim)] transition hover:text-[var(--ink-deep)]">{pg.title}</a>
                   </li>
                 ))}
                 {group === "Guides" && (
-                  <li><a href="/guides" className="py-1 text-left text-[13px] font-extrabold text-[var(--accent-text)]">All guides →</a></li>
+                  <li><a href="/guides" className="block py-2 text-left text-[13px] font-extrabold text-[var(--accent-text)]">All guides →</a></li>
                 )}
               </ul>
             </nav>
@@ -359,7 +376,7 @@ const CATEGORIES = [
   { id: "subs", label: "Subscriptions", icon: Crown }, { id: "favorites", label: "Favorites", icon: Heart },
 ] as const;
 
-function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides }: { recent: string[]; favorites: string[]; onToggleFav: (slug: string) => void; onGame: (slug: string, pack?: string) => void; onSub: (s: Subscription) => void; onGuide: (slug: string) => void; onGuides: () => void }) {
+function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides }: { recent: string[]; favorites: string[]; onToggleFav: (slug: string) => void; onGame: (slug: string, pack?: string) => void; onSub: (slug: string) => void; onGuide: (slug: string) => void; onGuides: () => void }) {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<string>("all");
   const [sort, setSort] = useState<string>("popular");
@@ -419,10 +436,10 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                 value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search — Free Fire, PUBG, Netflix…"
                 className="w-full bg-transparent py-2 text-base outline-none placeholder:text-[var(--dim)] [&::-webkit-search-cancel-button]:hidden" />
-              {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X className="h-5 w-5 text-[var(--dim)]" aria-hidden /></button>}
+              {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="flex h-10 w-10 shrink-0 items-center justify-center"><X className="h-5 w-5 text-[var(--dim)]" aria-hidden /></button>}
             </div>
             {!query && spotifyOffer() && (
-              <button type="button" onClick={() => onSub(SUBSCRIPTIONS.find(s => s.brand === "Spotify")!)}
+              <a href="/subscriptions/spotify-premium" onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onSub("spotify-premium"); } }}
                 aria-label="Claim Now — Spotify Premium 1 month, 3-day offer ends Jan 5, Rs. 250"
                 className="mt-3 flex w-full max-w-lg items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--peach-soft)] p-2.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--accent)] active:scale-[0.99] sm:gap-3 sm:p-3">
                 <span aria-hidden className="h-11 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
@@ -437,14 +454,14 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                 <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--ink)] px-2 py-1.5 text-[11px] font-extrabold whitespace-nowrap text-white sm:px-3.5 sm:py-2 sm:text-sm">
                   <Gift className="h-4 w-4" aria-hidden /> Claim Now
                 </span>
-              </button>
+              </a>
             )}
             {!query && (
               <div className="mt-2.5 hidden flex-wrap items-center gap-1.5 text-xs sm:flex" aria-label="Popular searches">
                 <span className="font-bold text-[var(--dim)]">Popular:</span>
                 {["Free Fire", "PUBG", "Netflix", "Spotify"].map((term) => (
                   <button key={term} type="button" onClick={() => setQuery(term)}
-                    className="rounded-md border border-[var(--border)] px-2.5 py-1 font-bold text-[var(--ink)] transition hover:border-[var(--ink)] active:scale-95">{term}</button>
+                    className="rounded-md border border-[var(--border)] px-3 py-2 font-bold text-[var(--ink)] transition hover:border-[var(--ink)] active:scale-95">{term}</button>
                 ))}
               </div>
             )}
@@ -476,7 +493,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
               if (!g) return null;
               const from = fromPrice(slug);
               return (
-                <button key={slug} type="button" onClick={() => onGame(slug)}
+                <a key={slug} href={"/games/" + slug} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGame(slug); } }}
                   aria-label={`${g.name} top up, from ${from !== null ? rs(from) : ""}`}
                   className="relative aspect-square overflow-hidden rounded-xl border border-[var(--border)] transition hover:border-[var(--ink)] active:scale-[0.98]">
                   <img src={g.image} alt="" width={384} height={384} decoding="async" fetchPriority={i < 2 ? "high" : "auto"} className="absolute inset-0 h-full w-full object-cover" />
@@ -485,7 +502,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                       {rs(from)}+
                     </span>
                   )}
-                </button>
+                </a>
               );
             })}
           </div>
@@ -501,7 +518,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             {recentGames.map((g) => {
               const from = fromPrice(g.slug);
               return (
-                <button key={g.slug} type="button" onClick={() => onGame(g.slug)}
+                <a key={g.slug} href={"/games/" + g.slug} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGame(g.slug); } }}
                   aria-label={`${g.name} top up${from !== null ? `, from ${rs(from)}` : ""}`}
                   className="flex shrink-0 items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2 pl-2 pr-3.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.98]">
                   <img src={g.image} alt="" width={384} height={384} decoding="async" loading="lazy" className="h-10 w-10 rounded-lg object-cover" />
@@ -509,7 +526,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                     <span className="block max-w-[150px] truncate text-[13px] font-extrabold text-[var(--ink-deep)]">{g.name}</span>
                     <span className="block text-[11px] font-bold text-[var(--accent-text)]">{from !== null ? `From ${rs(from)}` : g.delivery}</span>
                   </span>
-                </button>
+                </a>
               );
             })}
           </div>
@@ -553,11 +570,11 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
           <h2 className="font-display flex items-center gap-2 text-base font-extrabold tracking-tight text-[var(--ink-deep)]"><span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" />Guides</h2>
           <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
             {guideMatches.map((pg) => (
-              <button key={pg.slug} type="button" onClick={() => onGuide(pg.slug)} aria-label={pg.title}
-                className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.99]">
+              <a key={pg.slug} href={"/guides/" + pg.slug} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGuide(pg.slug); } }} aria-label={pg.title}
+                className="block rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.99]">
                 <span className="font-display block text-sm font-extrabold text-[var(--ink-deep)]">{pg.title}</span>
                 <span className="mt-0.5 block text-[13px] text-[var(--dim)]">{pg.blurb}</span>
-              </button>
+              </a>
             ))}
           </div>
         </section>
@@ -571,7 +588,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
             {deals.map(({ pack, game, save }) => game && (
-              <button key={`${pack.game}-${pack.name}`} type="button" onClick={() => onGame(pack.game, pack.name)}
+              <a key={`${pack.game}-${pack.name}`} href={"/games/" + pack.game} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGame(pack.game, pack.name); } }}
                 aria-label={`${game.name} ${pack.name}, ${rs(pack.price)}, save ${save}%`}
                 className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.98]">
                 <img src={game.image} alt="" width={384} height={384} decoding="async" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
@@ -583,7 +600,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                     <span className="rounded bg-[var(--danger)]/10 px-1 py-px text-[10px] font-extrabold text-[var(--danger)]">-{save}%</span>
                   </span>
                 </span>
-              </button>
+              </a>
             ))}
           </div>
         </section>
@@ -596,7 +613,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             <span className="flex shrink-0 items-center gap-1.5">
               <label className="sr-only" htmlFor="game-sort">Sort games</label>
               <select id="game-sort" value={sort} onChange={(e) => setSort(e.target.value)}
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-[12px] font-bold text-[var(--ink)] outline-none">
+                className="min-h-11 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[13px] font-bold text-[var(--ink)] outline-none">
                 <option value="popular">Popular</option>
                 <option value="price-asc">Price: low to high</option>
                 <option value="price-desc">Price: high to low</option>
@@ -632,7 +649,8 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                 <ProductCard key={s.name} image={s.image} alt={`${s.name} subscription`} name={s.name} sub={s.brand}
                   price={Math.min(...s.plans.map((p) => p.price))} delivery={s.brand === "Spotify" && spotifyOffer() ? "3-day offer" : "Via WhatsApp"}
                   badge={s.soldOut ? "soldout" : s.hot ? "hot" : null} disabled={s.soldOut}
-                  ariaLabel={s.soldOut ? `${s.name} — Sold Out` : s.name} onClick={() => onSub(s)} />
+                  ariaLabel={s.soldOut ? `${s.name} — Sold Out` : `${s.name} price in Nepal, from ${rs(Math.min(...s.plans.map((p) => p.price)))}`}
+                  href={"/subscriptions/" + s.slug} onClick={() => onSub(s.slug)} />
               ))}
             </div>
           )}
@@ -684,7 +702,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
         <div className="mt-3 divide-y divide-[var(--border)] rounded-2xl bg-[var(--surface)] shadow-[var(--shadow-soft)]">
           {FAQS.map((f) => (
             <details key={f.q} className="group px-4">
-              <summary className="flex cursor-pointer items-center justify-between gap-3 py-3 text-sm font-semibold sm:text-[15px]">
+              <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 py-3.5 text-sm font-semibold sm:text-[15px]">
                 {f.q}
                 <ChevronDown className="h-5 w-5 shrink-0 text-[var(--dim)] transition group-open:rotate-180" aria-hidden />
               </summary>
@@ -697,15 +715,15 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
       <section aria-label="Guides and information" className="pb-4 pt-2">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)] sm:text-xl"><span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" />Guides &amp; information</h2>
-          <button type="button" onClick={onGuides} className="shrink-0 text-sm font-extrabold text-[var(--accent-text)]">View all →</button>
+          <a href="/guides" onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGuides(); } }} className="shrink-0 py-2 text-sm font-extrabold text-[var(--accent-text)]">View all →</a>
         </div>
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
           {GUIDE_PAGES.filter((pg) => ["how-to-top-up-free-fire", "how-to-find-your-player-id", "payment-guide", "refund-policy"].includes(pg.slug)).map((pg) => (
-            <button key={pg.slug} type="button" onClick={() => onGuide(pg.slug)} aria-label={pg.title}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.99]">
+            <a key={pg.slug} href={"/guides/" + pg.slug} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGuide(pg.slug); } }} aria-label={pg.title}
+              className="block rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.99]">
               <span className="font-display block text-sm font-extrabold text-[var(--ink-deep)]">{pg.title}</span>
               <span className="mt-0.5 block text-[13px] text-[var(--dim)]">{pg.blurb}</span>
-            </button>
+            </a>
           ))}
         </div>
       </section>
@@ -731,22 +749,23 @@ function CardBadge({ kind }: { kind: "hot" | "soldout" | "soon" }) {
   return <span className={`${base} bg-[var(--accent)] text-[var(--on-accent)]`}>Coming Soon</span>;
 }
 
-function ProductCard({ image, alt, name, sub, price, priceLabel, delivery, badge, disabled, eager, ariaLabel, onClick, isFav, onToggleFav }: {
+function ProductCard({ image, alt, name, sub, price, priceLabel, delivery, badge, disabled, eager, ariaLabel, href, onClick, isFav, onToggleFav }: {
   image: string; alt: string; name: string; sub: string; price: number | null; priceLabel?: string;
   delivery: string; badge: "hot" | "soldout" | "soon" | null; disabled?: boolean; eager?: boolean;
-  ariaLabel: string; onClick: () => void; isFav?: boolean; onToggleFav?: () => void;
+  ariaLabel: string; href: string; onClick: () => void; isFav?: boolean; onToggleFav?: () => void;
 }) {
   return (
     <div className="relative min-w-0">
     {onToggleFav && (
       <button type="button" onClick={onToggleFav} aria-pressed={!!isFav}
         aria-label={isFav ? `Remove ${name} from favorites` : `Save ${name} to favorites`}
-        className="absolute right-2.5 top-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 shadow-[var(--shadow-soft)] transition active:scale-90">
+        className="absolute right-1.5 top-1.5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-[var(--shadow-soft)] transition active:scale-90">
         <Heart className={`h-4 w-4 lg:h-[18px] lg:w-[18px] ${isFav ? "fill-[var(--danger)] text-[var(--danger)]" : "text-[var(--dim)]"}`} aria-hidden />
       </button>
     )}
-    <button type="button" onClick={onClick} disabled={disabled} aria-label={ariaLabel}
-      className="group flex h-full w-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 text-left shadow-[var(--shadow-soft)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)]/50 hover:shadow-[var(--shadow-lift)] active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100">
+    <a href={href} aria-label={ariaLabel} aria-disabled={disabled || undefined}
+      onClick={(e) => { if (disabled) { e.preventDefault(); return; } if (!e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onClick(); } }}
+      className="group flex h-full w-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 text-left shadow-[var(--shadow-soft)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)]/50 hover:shadow-[var(--shadow-lift)] active:scale-[0.98]">
       <span className="relative block aspect-[5/4] w-full shrink-0 overflow-hidden rounded-lg bg-[var(--surface2)] lg:aspect-square">
         <img src={image} alt={alt} width={384} height={384} decoding="async"
           sizes="(max-width: 359px) 50vw, (max-width: 639px) 33vw, (max-width: 1023px) 25vw, 180px"
@@ -768,7 +787,7 @@ function ProductCard({ image, alt, name, sub, price, priceLabel, delivery, badge
           </span>
         </span>
       </span>
-    </button>
+    </a>
     </div>
   );
 }
@@ -779,8 +798,8 @@ function GameTile({ game, index, onClick, isFav, onToggleFav }: { game: Game; in
     <ProductCard image={game.image} alt={`${game.name} top up`} name={game.name} sub={game.publisher} isFav={isFav} onToggleFav={onToggleFav}
       price={game.comingSoon ? null : from} priceLabel="Coming Soon" delivery={game.comingSoon ? "Coming Soon" : game.delivery}
       badge={game.comingSoon ? "soon" : game.hot ? "hot" : null} eager={index < 3}
-      ariaLabel={game.comingSoon ? `${game.name} — Coming Soon` : `${game.name} ${game.currency} top up, from ${from !== null ? rs(from) : ""}, delivery ${game.delivery}`}
-      onClick={onClick} />
+      ariaLabel={game.comingSoon ? `${game.name} — Coming Soon` : `${game.name} ${game.currency} top up in Nepal, from ${from !== null ? rs(from) : ""}, delivery ${game.delivery}`}
+      href={"/games/" + game.slug} onClick={onClick} />
   );
 }
 
@@ -938,14 +957,15 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
   );
   return (
     <main className="mx-auto max-w-7xl px-3 pb-48 sm:px-4 sm:pb-12">
-      <button type="button" onClick={onBack} className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-[var(--dim)]">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> All games
-      </button>
+      <nav aria-label="Breadcrumb" className="mt-3 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--dim)]">
+        <a href="/" onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onBack(); } }} className="flex items-center gap-1.5 py-1.5"><ArrowLeft className="h-4 w-4" aria-hidden /> Home</a>
+        <span aria-hidden>/</span><span aria-current="page" className="py-1.5 text-[var(--ink)]">{game.name} top up</span>
+      </nav>
       <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:gap-5 sm:p-5">
         <img src={game.image} alt={`${game.name} top up`} width={384} height={384} decoding="async" fetchPriority="high"
           className="h-16 w-16 shrink-0 rounded-xl object-cover min-[390px]:h-20 min-[390px]:w-20 sm:h-24 sm:w-24" />
         <div className="min-w-0">
-          <h1 className="font-display break-words text-lg font-extrabold leading-tight tracking-tight text-[var(--ink-deep)] min-[390px]:text-xl sm:text-3xl">{game.name}</h1>
+          <h1 className="font-display break-words text-lg font-extrabold leading-tight tracking-tight text-[var(--ink-deep)] min-[390px]:text-xl sm:text-3xl">{game.slug === "pubg-china" || game.slug === "tiktok-coins" ? `${game.name} Top Up in Nepal` : `${game.name} ${game.currency} Top Up in Nepal`}</h1>
           <p className="truncate text-[13px] text-[var(--dim)]">{game.publisher} · {game.currency}</p>
           <p className="mt-1 flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-text)]">
             <Clock className="h-4 w-4" aria-hidden /> Delivery: {game.delivery}
@@ -1042,9 +1062,9 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
             <div className="mt-4 flex items-center justify-between">
               <span className="text-sm font-bold">Quantity{!selected && <span className="ml-2 text-xs font-semibold text-[var(--dim)]">Choose a pack first</span>}</span>
               <span className={`flex items-center gap-3 ${!selected ? "opacity-40" : ""}`}>
-                <button type="button" aria-label="Decrease quantity" disabled={!selected} onClick={() => { if (selected) setQty((q) => Math.max(1, q - 1)); }} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] disabled:cursor-not-allowed"><Minus className="h-4 w-4" aria-hidden /></button>
+                <button type="button" aria-label="Decrease quantity" disabled={!selected} onClick={() => { if (selected) setQty((q) => Math.max(1, q - 1)); }} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] disabled:cursor-not-allowed"><Minus className="h-4 w-4" aria-hidden /></button>
                 <span className="font-display min-w-6 text-center font-extrabold" aria-live="polite">{selected ? qty : 1}</span>
-                <button type="button" aria-label="Increase quantity" disabled={!selected} onClick={() => { if (selected) setQty((q) => Math.min(20, q + 1)); }} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] disabled:cursor-not-allowed"><Plus className="h-4 w-4" aria-hidden /></button>
+                <button type="button" aria-label="Increase quantity" disabled={!selected} onClick={() => { if (selected) setQty((q) => Math.min(20, q + 1)); }} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] disabled:cursor-not-allowed"><Plus className="h-4 w-4" aria-hidden /></button>
               </span>
             </div>
 
@@ -1085,10 +1105,53 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
         </div>
       )}
 
+      {!game.comingSoon && (
+        <section aria-label={`How to top up ${game.name} in Nepal`} className="mt-9 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-soft)] sm:p-6">
+          <h2 className="font-display text-lg font-extrabold tracking-tight text-[var(--ink-deep)]">How to top up {game.name} in Nepal</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+            {game.description} {game.name} {game.currency} prices on Cheap TopUp Nepal start from {rs(Math.min(...packs.map((pk) => pk.price)))}.
+            Choose a pack above, enter your {game.idLabel}{game.zoneLabel ? ` and ${game.zoneLabel}` : ""}, check the order preview, then send your order on WhatsApp.
+            Pay with eSewa, Khalti, FonePay or IME Pay — delivery is {game.delivery.toLowerCase()} after payment is confirmed.
+            We only need your {game.idLabel}; we never ask for your password.
+          </p>
+          <ol className="mt-3 grid gap-2 text-sm leading-relaxed text-[var(--text)] sm:grid-cols-3">
+            <li className="rounded-xl bg-[var(--peach-soft)] px-3.5 py-3"><strong>1. Choose your pack</strong><br />All prices are in Nepali Rupees, no hidden charge.</li>
+            <li className="rounded-xl bg-[var(--peach-soft)] px-3.5 py-3"><strong>2. Enter your {game.idLabel}</strong><br />Double-check it — the top-up goes to exactly this account.</li>
+            <li className="rounded-xl bg-[var(--peach-soft)] px-3.5 py-3"><strong>3. Preview, then pay</strong><br />Send the order on WhatsApp and pay with eSewa, Khalti, FonePay or IME Pay.</li>
+          </ol>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-bold">
+            <a href={"/guides/how-to-top-up-" + slug} className="py-1.5 text-[var(--accent-text)] underline underline-offset-4">{game.name} price list &amp; guide →</a>
+            <a href="/guides/payment-guide" className="py-1.5 text-[var(--accent-text)] underline underline-offset-4">Payment guide →</a>
+            <a href="/guides/how-to-find-your-player-id" className="py-1.5 text-[var(--accent-text)] underline underline-offset-4">Find your Player ID →</a>
+          </p>
+          {guideBySlug("how-to-top-up-" + slug)?.faqs && (
+            <div className="mt-4 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)]">
+              {guideBySlug("how-to-top-up-" + slug)!.faqs!.map((f) => (
+                <details key={f.q} className="group px-4">
+                  <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 py-3.5 text-sm font-semibold">{f.q}<ChevronDown className="h-5 w-5 shrink-0 text-[var(--dim)] transition group-open:rotate-180" aria-hidden /></summary>
+                  <p className="pb-3.5 text-sm leading-relaxed text-[var(--dim)]">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       <section aria-label="More games" className="mt-9">
         <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)]"><span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" />More games</h2>
         <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
           {related.map((g, i) => <GameTile key={g.slug} game={g} index={i + 3} onClick={() => onGame(g.slug)} />)}
+        </div>
+      </section>
+
+      <section aria-label="Popular subscriptions" className="mt-9">
+        <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)]"><span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" />Popular subscriptions in Nepal</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {SUBSCRIPTIONS.map((sub) => (
+            <a key={sub.slug} href={"/subscriptions/" + sub.slug} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-bold text-[var(--ink)] shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)]">
+              {sub.name} · from {rs(Math.min(...sub.plans.map((pl) => pl.price)))}
+            </a>
+          ))}
         </div>
       </section>
 
@@ -1131,10 +1194,160 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
 function QtyControl({ qty, label, onQty }: { qty: number; label: string; onQty: (q: number) => void }) {
   return (
     <span className="flex items-center gap-2">
-      <button type="button" aria-label={`Decrease quantity of ${label}`} onClick={() => onQty(qty - 1)} className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)]"><Minus className="h-3.5 w-3.5" aria-hidden /></button>
+      <button type="button" aria-label={`Decrease quantity of ${label}`} onClick={() => onQty(qty - 1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)]"><Minus className="h-3.5 w-3.5" aria-hidden /></button>
       <span className="min-w-5 text-center text-sm font-bold" aria-live="polite">{qty}</span>
-      <button type="button" aria-label={`Increase quantity of ${label}`} onClick={() => onQty(Math.min(20, qty + 1))} className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)]"><Plus className="h-3.5 w-3.5" aria-hidden /></button>
+      <button type="button" aria-label={`Increase quantity of ${label}`} onClick={() => onQty(Math.min(20, qty + 1))} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)]"><Plus className="h-3.5 w-3.5" aria-hidden /></button>
     </span>
+  );
+}
+
+function SubPage({ slug, onBack, onSub, onGame, onAdd, onBuyNow }: {
+  slug: string; onBack: () => void; onSub: (slug: string) => void; onGame: (slug: string) => void;
+  onAdd: (item: CartItem) => void; onBuyNow: (item: CartItem) => void;
+}) {
+  const sub = SUBSCRIPTIONS.find((x) => x.slug === slug);
+  const [plan, setPlan] = useState(sub?.plans[0] ?? null);
+  const [email, setEmail] = useState("");
+  const [touched, setTouched] = useState(false);
+  if (!sub) return (
+    <main className="mx-auto max-w-7xl px-4 py-10"><p>Subscription not found.</p>
+      <a href="/" className="mt-3 inline-block py-2 font-bold text-[var(--accent-text)]">← Back to store</a></main>
+  );
+  const seo = SUB_SEO[sub.slug];
+  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const needsEmail = plan?.email || sub.brand === "Canva";
+  const valid = !!plan && !sub.soldOut && (!needsEmail || emailOk);
+  const build = (): CartItem | null => {
+    if (!valid || !plan) { setTouched(true); return null; }
+    return { key: `sub:${sub.name}|${plan.label}`, title: sub.name, pack: plan.label, price: plan.price, qty: 1,
+      idLabel: needsEmail ? "Email" : "Delivery", idValue: needsEmail ? email.trim() : "WhatsApp", zoneLabel: "", zoneValue: "", inGameName: "", image: sub.image };
+  };
+  const from = Math.min(...sub.plans.map((pl) => pl.price));
+  return (
+    <main className="mx-auto max-w-7xl px-3 pb-10 sm:px-4">
+      <nav aria-label="Breadcrumb" className="mt-3 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[var(--dim)]">
+        <a href="/" onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onBack(); } }} className="flex items-center gap-1.5 py-1.5"><ArrowLeft className="h-4 w-4" aria-hidden /> Home</a>
+        <span aria-hidden>/</span><span aria-current="page" className="py-1.5 text-[var(--ink)]">{sub.name}</span>
+      </nav>
+      <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:gap-5 sm:p-5">
+        <img src={sub.image} alt={`${sub.name} subscription in Nepal`} width={384} height={384} decoding="async" fetchPriority="high"
+          className="h-16 w-16 shrink-0 rounded-xl object-cover min-[390px]:h-20 min-[390px]:w-20 sm:h-24 sm:w-24" />
+        <div className="min-w-0">
+          <h1 className="font-display break-words text-lg font-extrabold leading-tight tracking-tight text-[var(--ink-deep)] min-[390px]:text-xl sm:text-3xl">{seo?.phrase ?? `${sub.name} Price in Nepal`}</h1>
+          <p className="mt-1 text-[13px] text-[var(--dim)]">{sub.note}</p>
+          <p className="mt-1 flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-text)]">
+            <Clock className="h-4 w-4" aria-hidden /> {sub.brand === "Spotify" && spotifyOffer() ? "3-day offer · Ends Jan 5, 6:15 PM Nepal time" : `From ${rs(from)} · Delivery via WhatsApp`}
+          </p>
+        </div>
+      </div>
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--dim)]">{seo?.intro}</p>
+
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <section aria-label="Choose your plan" className="rounded-2xl bg-[var(--surface)] p-4 shadow-[var(--shadow-soft)] sm:p-5">
+          <h2 className="font-display text-base font-extrabold sm:text-lg">1. Choose your plan</h2>
+          <div className="mt-3 grid gap-2">
+            {sub.plans.map((pl) => {
+              const active = plan?.label === pl.label;
+              return (
+                <button key={pl.label} type="button" aria-pressed={active} aria-label={`${pl.label}, ${rs(pl.price)}`} onClick={() => setPlan(pl)}
+                  className={`flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left transition active:scale-[0.99] ${active ? "border-[var(--accent)] bg-[var(--ink-soft)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+                  <span className="flex min-w-0 items-center gap-2 break-words text-sm font-semibold">
+                    <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${active ? "border-transparent bg-[var(--accent)]" : "border-[var(--border)]"}`}>{active && <Check className="h-3.5 w-3.5" />}</span>
+                    {pl.label}
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end text-right">
+                    {pl.orig && pl.orig > pl.price && <span className="rounded bg-[var(--danger)]/10 px-1.5 py-0.5 text-[10px] font-extrabold text-[var(--danger)]">Save {Math.round((1 - pl.price / pl.orig) * 100)}%</span>}
+                    {pl.orig && <span className="text-[13px] font-semibold text-[var(--dim)] line-through">{rs(pl.orig)}</span>}
+                    <span className="font-display font-extrabold text-[var(--accent-text)]">{rs(pl.price)}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <h2 className="font-display mt-6 text-base font-extrabold sm:text-lg">How {sub.name} works in Nepal</h2>
+          <ol className="mt-3 grid gap-2 text-sm leading-relaxed text-[var(--text)]">
+            <li className="rounded-xl bg-[var(--peach-soft)] px-3.5 py-3"><strong>1. Choose your plan</strong> — prices are in Nepali Rupees, no hidden charge.</li>
+            <li className="rounded-xl bg-[var(--peach-soft)] px-3.5 py-3"><strong>2. Check the order preview</strong> — plan and total in Rs. before you pay anything.</li>
+            <li className="rounded-xl bg-[var(--peach-soft)] px-3.5 py-3"><strong>3. Send your order on WhatsApp</strong> and pay with eSewa, Khalti, FonePay or IME Pay. Delivery/activation details come on WhatsApp after payment is confirmed.</li>
+          </ol>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-bold">
+            <a href="/guides/subscriptions-guide" className="py-1.5 text-[var(--accent-text)] underline underline-offset-4">How subscriptions work →</a>
+            <a href="/guides/payment-guide" className="py-1.5 text-[var(--accent-text)] underline underline-offset-4">Payment guide →</a>
+            <a href="/guides/faq" className="py-1.5 text-[var(--accent-text)] underline underline-offset-4">FAQ →</a>
+          </p>
+          {seo?.faqs && (
+            <div className="mt-4 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)]">
+              {seo.faqs.map((f) => (
+                <details key={f.q} className="group px-4">
+                  <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 py-3.5 text-sm font-semibold">{f.q}<ChevronDown className="h-5 w-5 shrink-0 text-[var(--dim)] transition group-open:rotate-180" aria-hidden /></summary>
+                  <p className="pb-3.5 text-sm leading-relaxed text-[var(--dim)]">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section aria-label="Order summary" className="h-fit rounded-2xl bg-[var(--surface)] p-4 shadow-[var(--shadow-soft)] sm:p-5 lg:sticky lg:top-24">
+          <h2 className="font-display text-base font-extrabold sm:text-lg">2. Your details</h2>
+          {needsEmail ? (
+            <>
+              <label className="mt-3.5 block text-sm font-bold" htmlFor="sub-page-email">Your email *</label>
+              <input id="sub-page-email" type="email" value={email} onBlur={() => setTouched(true)} onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com" autoComplete="email" inputMode="email" aria-invalid={touched && !emailOk} className={INPUT} />
+              {touched && !emailOk && <p role="alert" className="mt-2.5 rounded-2xl bg-[var(--danger)]/15 px-3 py-2.5 text-sm font-semibold text-red-700">Enter your email — delivery/activation goes there.</p>}
+            </>
+          ) : (
+            <p className="mt-3 rounded-xl bg-[var(--peach-soft)] p-4 text-sm leading-relaxed">Account details will be sent on WhatsApp after payment. No email or password needed.</p>
+          )}
+          <dl className="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3 text-sm" aria-label="Order summary">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="min-w-0 truncate text-[var(--dim)]">{plan ? plan.label : "Plan not selected"}</dt>
+              <dd className="shrink-0 font-semibold">{plan ? rs(plan.price) : "—"}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <dt className="font-bold">Total</dt>
+              <dd className="font-display text-[22px] font-extrabold text-[var(--accent-text)]">{plan ? rs(plan.price) : "—"}</dd>
+            </div>
+          </dl>
+          <button type="button" disabled={!valid} onClick={() => { const it = build(); if (it) onBuyNow(it); }}
+            className="font-display mt-3 w-full rounded-lg bg-[var(--accent)] py-3.5 font-extrabold text-[var(--on-accent)] transition active:scale-[0.99] disabled:opacity-40">
+            Buy Now{plan ? ` — ${rs(plan.price)}` : ""}
+          </button>
+          <button type="button" disabled={!valid} onClick={() => { const it = build(); if (it) onAdd(it); }}
+            className="mt-2 w-full rounded-lg border-2 border-[var(--ink)]/25 py-3.5 font-bold text-[var(--ink)] transition active:scale-[0.99] disabled:opacity-40">Add to Cart</button>
+          <div className="mt-4"><PaymentStrip /></div>
+          <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" aria-hidden />
+            Order preview before payment. We never ask for your password.
+          </p>
+        </section>
+      </div>
+
+      <section aria-label="More subscriptions" className="mt-9">
+        <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)]"><span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" />More subscriptions</h2>
+        <div className={`mt-3 ${GRID}`}>
+          {SUBSCRIPTIONS.filter((x) => x.slug !== slug).map((x) => (
+            <ProductCard key={x.slug} image={x.image} alt={`${x.name} subscription`} name={x.name} sub={x.brand}
+              price={Math.min(...x.plans.map((pl) => pl.price))} delivery="Via WhatsApp"
+              badge={x.soldOut ? "soldout" : x.hot ? "hot" : null} disabled={x.soldOut}
+              ariaLabel={`${x.name} price in Nepal, from ${rs(Math.min(...x.plans.map((pl) => pl.price)))}`}
+              href={"/subscriptions/" + x.slug} onClick={() => onSub(x.slug)} />
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Popular game top-ups" className="mt-9">
+        <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)]"><span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" />Popular game top-ups in Nepal</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {GAMES.filter((g) => g.popular || g.slug === "tiktok-coins").map((g) => (
+            <a key={g.slug} href={"/games/" + g.slug} onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGame(g.slug); } }}
+              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-bold text-[var(--ink)] shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)]">
+              {g.name} {g.currency} · from {rs(fromPrice(g.slug) ?? 0)}
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }
 

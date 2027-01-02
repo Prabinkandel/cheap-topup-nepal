@@ -193,9 +193,10 @@ export const PACKS: Pack[] = [
 ];
 
 export const offerEnd = Date.parse("2027-01-05T18:15:00+05:45");
-export const spotifyOffer = () => typeof window !== "undefined" && Date.now() < offerEnd;
+export const spotifyOffer = () => Date.now() < offerEnd;
 export interface SubPlan { email?: boolean; label: string; price: number; orig?: number }
 export interface Subscription {
+  slug: string;
   name: string;
   brand: string;
   image: string;
@@ -206,30 +207,30 @@ export interface Subscription {
 }
 
 export const SUBSCRIPTIONS: Subscription[] = [
-  { name: "Netflix Subscription", brand: "Netflix", image: kanxoNetflix, note: "1 month · Account details via WhatsApp", hot: true, plans: [
+  { slug: "netflix", name: "Netflix Subscription", brand: "Netflix", image: kanxoNetflix, note: "1 month · Account details via WhatsApp", hot: true, plans: [
     { label: "Shared Profile · 1 Month", price: 299 },
     { label: "Private Profile · 1 Screen · 1 Month", price: 450 },
     { label: "Full Account · 5 Profiles · 1 Month", price: 1550 },
   ] },
-  { name: "CapCut Pro", brand: "CapCut", image: kanxoCapcut, note: "1 month · Choose your own email or a ready account", hot: true, plans: [
+  { slug: "capcut-pro", name: "CapCut Pro", brand: "CapCut", image: kanxoCapcut, note: "1 month · Choose your own email or a ready account", hot: true, plans: [
     { label: "Own Email · 1 Month", price: 499, email: true },
     { label: "Pre-activated Account · 1 Month", price: 399 },
   ] },
-  { name: "Spotify Premium", brand: "Spotify", image: kanxoSpotify, note: "Pre-activated account via WhatsApp", hot: true, plans: [
+  { slug: "spotify-premium", name: "Spotify Premium", brand: "Spotify", image: kanxoSpotify, note: "Pre-activated account via WhatsApp", hot: true, plans: [
     { label: "1 Month · Pre-activated", get price() { return spotifyOffer() ? 250 : 350; }, get orig() { return spotifyOffer() ? 350 : undefined; } },
     { label: "3 Months · Pre-activated · 1 Month Warranty", price: 399 },
   ] },
-  { name: "Amazon Prime Video", brand: "Prime Video", image: primeVideo, note: "Choose your duration and warranty · Delivery via WhatsApp", hot: true, plans: [
+  { slug: "prime-video", name: "Amazon Prime Video", brand: "Prime Video", image: primeVideo, note: "Choose your duration and warranty · Delivery via WhatsApp", hot: true, plans: [
     { label: "1 Month · No Warranty", price: 99 },
     { label: "1 Month · Full Warranty", price: 150 },
     { label: "6 Months · 1 Month Warranty", price: 299 },
     { label: "1 Month · Full Account", price: 299 },
   ] },
-  { name: "YouTube Premium", brand: "YouTube", image: kanxoYoutube, note: "1 month · Family group on your email or a full account", hot: true, plans: [
+  { slug: "youtube-premium", name: "YouTube Premium", brand: "YouTube", image: kanxoYoutube, note: "1 month · Family group on your email or a full account", hot: true, plans: [
     { label: "Own Email · Family Group · 1 Month", price: 150, email: true },
     { label: "Full Account · Add 4 Members · 1 Month", price: 499 },
   ] },
-  { name: "Canva Pro", brand: "Canva", image: kanxoCanva, note: "Activated on your email", plans: [{ label: "Individual · Canva Pro 2.0 Plan · 3 Year (will add in group)", price: 299, orig: 999 }, { label: "Individual · Canva Pro AI Plan · 3 Year", price: 999, orig: 2499 }, { label: "Business · Canva Pro Business Plan · 1 Year", price: 1999, orig: 4999 }] },
+  { slug: "canva-pro", name: "Canva Pro", brand: "Canva", image: kanxoCanva, note: "Activated on your email", plans: [{ label: "Individual · Canva Pro 2.0 Plan · 3 Year (will add in group)", price: 299, orig: 999 }, { label: "Individual · Canva Pro AI Plan · 3 Year", price: 999, orig: 2499 }, { label: "Business · Canva Pro Business Plan · 1 Year", price: 1999, orig: 4999 }] },
 ];
 
 export const WHATSAPP_NUMBER = "9779840661406";

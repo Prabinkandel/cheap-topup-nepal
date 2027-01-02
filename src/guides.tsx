@@ -475,9 +475,9 @@ export function GuidePageView({ slug, onBack, onGuides }: {
   return (
     <main className="mx-auto max-w-3xl px-3 pb-4 sm:px-4">
       <nav aria-label="Breadcrumb" className="mt-4 flex flex-wrap items-center gap-1.5 text-sm font-bold text-[var(--dim)]">
-        <button type="button" onClick={onBack} className="flex items-center gap-1.5"><ArrowLeft className="h-4 w-4" aria-hidden /> Store</button>
+        <a href="/" onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onBack(); } }} className="flex items-center gap-1.5 py-1.5"><ArrowLeft className="h-4 w-4" aria-hidden /> Store</a>
         <span aria-hidden>/</span>
-        <button type="button" onClick={onGuides}>Guides &amp; Information</button>
+        <a href="/guides" onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGuides(); } }} className="py-1.5">Guides &amp; Information</a>
         <span aria-hidden>/</span>
         <span aria-current="page" className="text-[var(--ink)]">{page.title}</span>
       </nav>
@@ -501,7 +501,7 @@ export function GuidePageView({ slug, onBack, onGuides }: {
         {game && <a href={"/games/"+game.slug} className="mt-4 inline-block rounded-xl bg-[var(--accent)] px-4 py-3 font-bold">View {game.name} packs →</a>}
         {page.sections.length > 1 && <nav aria-label="On this page" className="mt-5 rounded-xl bg-[var(--peach-soft)] p-4">
           <h2 className="font-bold">On this page</h2>
-          {page.sections.map((s,i)=><a className="block py-1.5 text-sm font-semibold text-[var(--accent-text)] underline underline-offset-4" key={s.h} href={"#section-"+i}>{s.h}</a>)}
+          {page.sections.map((s,i)=><a className="block py-2.5 text-sm font-semibold text-[var(--accent-text)] underline underline-offset-4" key={s.h} href={"#section-"+i}>{s.h}</a>)}
         </nav>}
         {page.sections.map((s,i) => (
           <section id={"section-"+i} style={{scrollMarginTop:100}} key={s.h} aria-label={s.h} className="mt-6">
@@ -548,7 +548,7 @@ export function GuidePageView({ slug, onBack, onGuides }: {
             <div className="mt-2.5 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)]">
               {page.faqs.map((f) => (
                 <details key={f.q} className="group px-4">
-                  <summary className="flex cursor-pointer items-center justify-between gap-3 py-3 text-sm font-semibold">
+                  <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 py-3.5 text-sm font-semibold">
                     {f.q}
                     <ArrowRight className="h-4 w-4 shrink-0 text-[var(--dim)] transition group-open:rotate-90" aria-hidden />
                   </summary>
@@ -600,9 +600,27 @@ export function GuidePageView({ slug, onBack, onGuides }: {
             );
           })}
         </div>
-        <button type="button" onClick={onGuides} className="mt-4 text-sm font-extrabold text-[var(--accent-text)]">
+        <a href="/guides" onClick={(e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); onGuides(); } }} className="mt-4 inline-block py-2.5 text-sm font-extrabold text-[var(--accent-text)]">
           View all guides &amp; information →
-        </button>
+        </a>
+      </section>
+
+      <section aria-label="Popular top-ups" className="pt-7">
+        <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)]">
+          <span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" /> Popular top-ups in Nepal
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {GAMES.filter((g) => g.popular || g.slug === "tiktok-coins").map((g) => (
+            <a key={g.slug} href={"/games/" + g.slug} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-bold text-[var(--ink)] shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)]">
+              {g.name} {g.currency} top up
+            </a>
+          ))}
+          {SUBSCRIPTIONS.map((sub) => (
+            <a key={sub.slug} href={"/subscriptions/" + sub.slug} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-bold text-[var(--ink)] shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)]">
+              {sub.name} price
+            </a>
+          ))}
+        </div>
       </section>
     </main>
   );
