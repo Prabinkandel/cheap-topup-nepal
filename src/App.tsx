@@ -8,7 +8,7 @@ import {
 import { api, type ApiResponse } from "./api";
 import { GAMES, PACKS, SUBSCRIPTIONS, offerEnd, spotifyOffer, WHATSAPP_NUMBER, rs, type Game, type Pack, type Subscription } from "./catalog";
 import { GUIDE_PAGES, GuidePageView, GuidesHub } from "./guides";
-import payEsewa from "./assets/pay-esewa-green.webp";
+import payEsewa from "./assets/pay-esewa-logo-v3.webp";
 import payKhalti from "./assets/pay-khalti.webp";
 import payFonepay from "./assets/pay-fonepay.webp";
 import payImepay from "./assets/pay-imepay.webp";
@@ -419,17 +419,17 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             {!query && spotifyOffer() && (
               <button type="button" onClick={() => onSub(SUBSCRIPTIONS.find(s => s.brand === "Spotify")!)}
                 aria-label="Claim Now — Spotify Premium 1 month, 3-day offer ends Jan 5, Rs. 250"
-                className="mt-3 flex w-full max-w-lg items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--peach-soft)] p-3 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--accent)] active:scale-[0.99] sm:gap-3">
+                className="mt-3 flex w-full max-w-lg items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--peach-soft)] p-2.5 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--accent)] active:scale-[0.99] sm:gap-3 sm:p-3">
                 <span aria-hidden className="h-11 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
                 <span className="min-w-0 flex-1">
                   <span className="inline-block whitespace-nowrap rounded bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-normal text-[var(--on-accent)] sm:text-[10px] sm:tracking-wide">3-Day Offer · Ends Jan 5</span>
-                  <span className="font-display mt-1 block truncate text-sm font-extrabold text-[var(--ink-deep)] sm:text-[15px]">Spotify Premium · 1 month</span>
+                  <span className="font-display mt-1 block text-[13px] leading-tight font-extrabold whitespace-nowrap text-[var(--ink-deep)] sm:text-[15px]">Spotify Premium · 1 month</span>
                 </span>
                 <span className="shrink-0 text-right leading-tight">
                   <del className="block text-xs font-bold text-[var(--dim)]">Rs. 350</del>
                   <span className="font-display block text-base font-extrabold text-[var(--accent-text)]">Rs. 250</span>
                 </span>
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--ink)] px-2.5 py-2 text-xs font-extrabold whitespace-nowrap text-white sm:px-3.5 sm:text-sm">
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--ink)] px-2 py-1.5 text-[11px] font-extrabold whitespace-nowrap text-white sm:px-3.5 sm:py-2 sm:text-sm">
                   <Gift className="h-4 w-4" aria-hidden /> Claim Now
                 </span>
               </button>
