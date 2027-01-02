@@ -56,5 +56,3 @@ body { background: var(--bg); color: var(--text); font-family: "Plus Jakarta San
 .plan-sheet { scrollbar-gutter:stable; overflow-anchor:none }
 .plan-sheet button[aria-pressed] { min-width:0; overflow-wrap:anywhere }
 @media(max-width:380px){.plan-sheet{padding-inline:14px}.pack-tabs{gap:2px}.pack-tab-label{font-size:11px}}
-
-img[alt="eSewa logo"], img[alt^="Spotify"], img[src*="sub-spotify"] { filter: grayscale(1) contrast(1.15); }
