@@ -6,7 +6,7 @@ import {
   Plus, Search, ShieldCheck, ShoppingCart, Smartphone, Ticket, Trash2, Wallet, X, Zap,
 } from "lucide-react";
 import { api, type ApiResponse } from "./api";
-import { GAMES, PACKS, SUBSCRIPTIONS, WHATSAPP_NUMBER, rs, type Game, type Pack, type Subscription } from "./catalog";
+import { GAMES, PACKS, SUBSCRIPTIONS, offerEnd, spotifyOffer, WHATSAPP_NUMBER, rs, type Game, type Pack, type Subscription } from "./catalog";
 import { GUIDE_PAGES, GuidePageView, GuidesHub } from "./guides";
 import payEsewa from "./assets/pay-esewa.webp";
 import payKhalti from "./assets/pay-khalti.webp";
@@ -79,7 +79,7 @@ const ALIASES: Record<string, string> = {
   "mobile-legends-global": "ml mlbb global diamond diamonds",
   "pubg-china": "pubg uc china cn",
 };
-const GRID = "grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6";
+const GRID = "grid grid-cols-2 gap-2 min-[440px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6";
 const INPUT = "mt-1.5 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base outline-none transition focus:border-[var(--ink)] focus:bg-[var(--surface)]";
 // Repeat-buying convenience: cart, contact details and Player IDs stay on the
 // customer's own device only (localStorage), never sent anywhere extra.
@@ -90,12 +90,27 @@ const saveJSON = (key: string, value: unknown) => {
   try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
 };
 
+function refreshCart(items: CartItem[]): CartItem[] {
+  return items.flatMap(item => {
+    if (!item.key.startsWith("sub:")) return [item];
+    const sub = SUBSCRIPTIONS.find(s => item.key.startsWith("sub:" + s.name + "|"));
+    const plan = sub?.plans.find(p => item.key === "sub:" + sub.name + "|" + p.label);
+    return sub && plan ? [{ ...item, price: plan.price, image: sub.image }] : [];
+  });
+}
 export function App() {
   const [view, setView] = useState<View>({ kind: "home" });
   const [cart, setCart] = useState<CartItem[]>(() =>
-    loadJSON<CartItem[]>("st-cart-v1", [])
-      .filter((i) => i && i.key && i.title && i.price > 0)
+    refreshCart(loadJSON<CartItem[]>("st-cart-v1", [])
+      .filter((i) => i && i.key && i.title && i.price > 0))
       .map((i) => ({ ...i, image: GAMES.find((g) => g.name === i.title)?.image ?? SUBSCRIPTIONS.find((x) => x.name === i.title)?.image ?? i.image })));
+  useEffect(() => {
+    if (!spotifyOffer()) return;
+    const expire = () => { if (!spotifyOffer()) setCart(refreshCart); };
+    const timer = window.setTimeout(expire, offerEnd - Date.now() + 50);
+    window.addEventListener("focus", expire);
+    return () => { window.clearTimeout(timer); window.removeEventListener("focus", expire); };
+  }, []);
   useEffect(() => saveJSON("st-cart-v1", cart), [cart]);
   const [recent, setRecent] = useState<string[]>(() => loadJSON<string[]>("st-recent-v1", []));
   const [favorites, setFavorites] = useState<string[]>(() => loadJSON<string[]>("ct-favorites-v1", []));
@@ -372,6 +387,13 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                 className="w-full bg-transparent py-2 text-base outline-none placeholder:text-[var(--dim)] [&::-webkit-search-cancel-button]:hidden" />
               {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X className="h-5 w-5 text-[var(--dim)]" aria-hidden /></button>}
             </div>
+            {!query && spotifyOffer() && (
+              <button type="button" onClick={() => onSub(SUBSCRIPTIONS.find(s => s.brand === "Spotify")!)}
+                className="mt-3 flex w-full max-w-lg items-center justify-between gap-2 rounded-xl bg-[#143327] px-3 py-3 text-left text-sm font-bold text-white">
+                <span><span className="block text-xs font-extrabold text-[#85f6ac]">3-DAY OFFER · ENDS JAN 5</span>Spotify Premium · 1 month</span>
+                <span className="shrink-0 text-right"><del className="block text-xs text-white/75">Rs. 350</del>Rs. 250 →</span>
+              </button>
+            )}
             {!query && (
               <div className="mt-2.5 hidden flex-wrap items-center gap-1.5 text-xs sm:flex" aria-label="Popular searches">
                 <span className="font-bold text-[var(--dim)]">Popular:</span>
@@ -556,14 +578,14 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)] sm:text-xl"><span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" />Subscriptions</h2>
             <p className="shrink-0 rounded bg-[var(--peach-soft)] px-2 py-1 text-[11px] font-extrabold text-[var(--accent-text)]">{subs.length} {subs.length === 1 ? "plan" : "plans"}</p>
           </div>
-          <p className="mt-0.5 text-sm text-[var(--dim)]">Premium subscriptions, delivered to your own email.</p>
+          <p className="mt-0.5 text-sm text-[var(--dim)]">Pick a plan and get payment details on WhatsApp.</p>
           {subs.length === 0 ? (
             <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-soft)] px-4 py-8 text-center text-sm text-[var(--dim)]">No subscription found for “{query}”.</p>
           ) : (
             <div className={`mt-3 ${GRID}`}>
               {subs.map((s) => (
                 <ProductCard key={s.name} image={s.image} alt={`${s.name} subscription`} name={s.name} sub={s.brand}
-                  price={Math.min(...s.plans.map((p) => p.price))} delivery="Email delivery"
+                  price={Math.min(...s.plans.map((p) => p.price))} delivery={s.brand === "Spotify" && spotifyOffer() ? "3-day offer" : "Via WhatsApp"}
                   badge={s.soldOut ? "soldout" : s.hot ? "hot" : null} disabled={s.soldOut}
                   ariaLabel={s.soldOut ? `${s.name} — Sold Out` : s.name} onClick={() => onSub(s)} />
               ))}
@@ -607,7 +629,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
           </div>
           <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" aria-hidden />
-            <span><span className="font-bold text-[var(--ink)]">WhatsApp is not a payment method.</span> It is only used to send your order and receive payment details — you pay with eSewa, Khalti, FonePay or IME Pay.</span>
+            <span><span className="font-bold text-[var(--ink)]">Get payment details on WhatsApp.</span> Send your order, then pay with eSewa, Khalti, FonePay or IME Pay.</span>
           </p>
         </div>
       </section>
@@ -653,7 +675,7 @@ const FAQS = [
   { q: "Is it safe? Will my account get banned?", a: "Yes, it is completely safe. We only use official ID-based top-up channels. We never ask for your password or login details." },
   { q: "Which ID do I enter for my game?", a: "Every game has its own ID name: Free Fire — UID, PUBG Mobile / PUBG UC China — Character ID, Mobile Legends / Mobile Legends Global — User ID + Zone ID (the bracket number), Roblox — Username, Blood Strike / Where Winds Meet — Player ID, Wuthering Waves — Player ID + Zone ID. On each game page, tap “Where to find your ID?” for exact steps." },
   { q: "What if I entered the wrong ID / username?", a: "Contact us on WhatsApp immediately with your order code. If the top-up has not been processed yet we can correct it. Completed top-ups to a wrong ID cannot be reversed — so always check the order preview before paying." },
-  { q: "Which payment methods do you accept?", a: "eSewa, Khalti, FonePay and IME Pay only. WhatsApp is not a payment method — it is only used to send your order and receive payment details. All prices are in Nepali Rupees and no payment is taken on this page." },
+  { q: "Which payment methods do you accept?", a: "eSewa, Khalti, FonePay and IME Pay only. Send your order on WhatsApp for payment instructions. All prices are in Nepali Rupees and no payment is taken on this page." },
   { q: "Can I get a refund?", a: "If we are unable to deliver your order for any reason, you get a full refund to your original payment method within 24 hours." },
 ];
 
@@ -1036,11 +1058,12 @@ function SubSheet({ sub, onClose, onAdd, onBuyNow }: {
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
-  const valid = !!plan && emailOk;
+  const needsEmail = plan?.email || sub.brand === "Canva";
+  const valid = !!plan && (!needsEmail || emailOk);
   const build = (): CartItem | null => {
     if (!valid || !plan) { setTouched(true); return null; }
     return { key: `sub:${sub.name}|${plan.label}`, title: sub.name, pack: plan.label, price: plan.price, qty: 1,
-      idLabel: "Email", idValue: email.trim(), zoneLabel: "", zoneValue: "", inGameName: "", image: sub.image };
+      idLabel: needsEmail ? "Email" : "Delivery", idValue: needsEmail ? email.trim() : "WhatsApp", zoneLabel: "", zoneValue: "", inGameName: "", image: sub.image };
   };
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label={sub.name} onClick={onClose}>
@@ -1050,7 +1073,7 @@ function SubSheet({ sub, onClose, onAdd, onBuyNow }: {
           <div className="min-w-0">
             <h2 className="font-display text-lg font-extrabold leading-tight">{sub.name}</h2>
             <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--dim)]">{sub.note}</p>
-            <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)]"><Clock className="h-3.5 w-3.5" aria-hidden /> Email delivery</p>
+            <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)]"><Clock className="h-3.5 w-3.5" aria-hidden /> {sub.brand === "Spotify" && spotifyOffer() ? "3-day offer · Ends Jan 5, 6:15 PM Nepal time" : "Payment details via WhatsApp"}</p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)]"><X className="h-5 w-5" aria-hidden /></button>
         </div>
@@ -1065,7 +1088,7 @@ function SubSheet({ sub, onClose, onAdd, onBuyNow }: {
                   {active && <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]"><Check className="h-3.5 w-3.5" aria-hidden /></span>}
                   {p.label}
                 </span>
-                <span className="shrink-0 text-right">
+                <span className="flex shrink-0 flex-col items-end text-right">
                   {p.orig && p.orig > p.price && <span className="mr-1.5 rounded bg-[var(--danger)]/10 px-1.5 py-0.5 text-[10px] font-extrabold text-[var(--danger)]">Save {Math.round((1 - p.price / p.orig) * 100)}%</span>}
                   {p.orig && <span className="mr-1.5 text-[13px] font-semibold text-[var(--dim)] line-through">{rs(p.orig)}</span>}
                   <span className="font-display font-extrabold text-[var(--accent-text)]">{rs(p.price)}</span>
@@ -1074,10 +1097,10 @@ function SubSheet({ sub, onClose, onAdd, onBuyNow }: {
             );
           })}
         </div>
-        <label className="mt-4 block text-sm font-bold" htmlFor="sub-email">Your email *</label>
+        {needsEmail && <><label className="mt-4 block text-sm font-bold" htmlFor="sub-email">Your email *</label>
         <input id="sub-email" type="email" value={email} onBlur={() => setTouched(true)} onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com" autoComplete="email" aria-invalid={touched && !emailOk} className={INPUT} />
-        {touched && !emailOk && <p role="alert" className="mt-2.5 rounded-2xl bg-[var(--danger)]/15 px-3 py-2.5 text-sm font-semibold text-red-700">Enter your email — delivery/activation goes there.</p>}
+        {touched && !emailOk && <p role="alert" className="mt-2.5 rounded-2xl bg-[var(--danger)]/15 px-3 py-2.5 text-sm font-semibold text-red-700">Enter your email — delivery/activation goes there.</p>}</>}
         <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-sm">
           <span className="text-[var(--dim)]">{plan ? plan.label : "Plan"}</span>
           <span className="font-display text-xl font-extrabold text-[var(--accent-text)]">{plan ? rs(plan.price) : "—"}</span>
@@ -1172,12 +1195,14 @@ function Checkout({ cart, total, onBack, onPlaced, onTrack, onQty, onRemove }: {
       saveJSON("ct-last-order-v1", res.code);
       setPlaced({ code: res.code, total: res.totalNpr, text: lines.join("\n") });
       onPlaced();
+      window.location.assign(waLink(lines.join("\n")));
     },
     onError: () => setError("Order could not be placed. Check your connection and try again."),
   });
   useEffect(() => { if (placed) window.scrollTo({ top: 0 }); }, [placed]);
   const submit = () => {
     if (place.isPending) return;
+    if (cart.some(i => refreshCart([i])[0]?.price !== i.price)) return setError("Prices changed. Refresh to review your total.");
     if (cart.length === 0) return setError("Your cart is empty.");
     if (!name.trim()) return setError("Enter your name.");
     if (whatsapp.replace(/\D/g, "").length < 7) return setError("Enter your WhatsApp number so we can reach you.");
@@ -1188,7 +1213,7 @@ function Checkout({ cart, total, onBack, onPlaced, onTrack, onQty, onRemove }: {
   if (placed) return (
     <main className="mx-auto max-w-xl px-4 pb-16 pt-10 text-center">
       <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--success)] text-white"><Check className="h-8 w-8" aria-hidden /></span>
-      <h1 className="font-display mt-4 text-2xl font-extrabold">Order placed!</h1>
+      <h1 className="font-display mt-4 text-2xl font-extrabold">Order ready to send</h1>
       <p className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm text-[var(--dim)]">
         Your order code is <span className="font-display text-base font-extrabold text-[var(--accent-text)]">{placed.code}</span> · Total {rs(placed.total)}
         <button type="button" aria-label="Copy order code"
@@ -1198,7 +1223,7 @@ function Checkout({ cart, total, onBack, onPlaced, onTrack, onQty, onRemove }: {
         </button>
       </p>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--dim)]">
-        Last step: send this order on WhatsApp. We will share {paymentName(payment)} payment details there, and your top-up starts as soon as payment is confirmed.
+        If WhatsApp didn’t open, tap below. Send the message to confirm your order. We will share {paymentName(payment)} payment details there, and your top-up starts as soon as payment is confirmed.
       </p>
       <a href={waLink(placed.text)} target="_blank" rel="noreferrer"
         className="font-display mt-6 flex items-center justify-center gap-2 rounded-xl bg-[var(--wa)] px-6 py-4 text-lg font-extrabold text-white">
@@ -1279,7 +1304,7 @@ function Checkout({ cart, total, onBack, onPlaced, onTrack, onQty, onRemove }: {
             <input {...FIELDS.placeOrder.customerWhatsapp} id="co-wa" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="98XXXXXXXX" inputMode="tel" autoComplete="tel" className={INPUT} />
             <label className="mt-3 block text-sm font-bold" htmlFor="co-email">Email <span className="font-normal text-[var(--dim)]">(optional)</span></label>
             <input {...FIELDS.placeOrder.customerEmail} id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className={INPUT} />
-            <p className="mt-4 text-sm font-bold">Pay with</p>
+            <p className="mt-4 text-sm font-bold">Preferred payment method</p>
             <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Payment method: eSewa, Khalti, FonePay or IME Pay">
               {PAYMENTS.map((p) => (
                 <button key={p.id} type="button" aria-pressed={payment === p.id} aria-label={`Pay with ${p.name}`} onClick={() => setPayment(p.id)}
@@ -1294,12 +1319,12 @@ function Checkout({ cart, total, onBack, onPlaced, onTrack, onQty, onRemove }: {
             </div>
             <p className="mt-2.5 flex items-start gap-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--peach-soft)] px-3 py-2.5 text-xs leading-relaxed text-[var(--dim)]">
               <WhatsAppLogo className="mt-0.5 h-5 w-5" />
-              <span><span className="font-bold text-[var(--ink)]">WhatsApp is not a payment method.</span> After you place the order, send it on WhatsApp — we share your {paymentName(payment)} payment details there.</span>
+              <span>Send your order on WhatsApp to receive {paymentName(payment)} payment details. No payment is taken here.</span>
             </p>
             {error && <p role="alert" className="mt-3 rounded-2xl bg-[var(--danger)]/15 px-3 py-2.5 text-sm font-semibold text-red-700">{error}</p>}
             <button type="button" disabled={place.isPending} onClick={submit}
               className="font-display mt-4 w-full rounded-lg bg-[var(--accent)] py-3.5 font-extrabold text-[var(--on-accent)] disabled:opacity-60">
-              {place.isPending ? "Placing order…" : `Place order — ${rs(total)}`}
+              {place.isPending ? "Opening WhatsApp…" : `Continue to WhatsApp — ${rs(total)}`}
             </button>
             <p className="mt-2 text-center text-xs text-[var(--dim)]">Next step opens WhatsApp with your order ready to send to +977 9840661406.</p>
           </section>
