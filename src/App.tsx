@@ -1006,11 +1006,11 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
             {touched && idError && <p id="game-error" role="alert" className="mt-2.5 rounded-2xl bg-[var(--danger)]/15 px-3 py-2.5 text-sm font-semibold text-red-700">{idError}</p>}
 
             <div className="mt-4 flex items-center justify-between">
-              <span className="text-sm font-bold">Quantity</span>
-              <span className="flex items-center gap-3">
-                <button type="button" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)]"><Minus className="h-4 w-4" aria-hidden /></button>
-                <span className="font-display min-w-6 text-center font-extrabold" aria-live="polite">{qty}</span>
-                <button type="button" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(20, q + 1))} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)]"><Plus className="h-4 w-4" aria-hidden /></button>
+              <span className="text-sm font-bold">Quantity{!selected && <span className="ml-2 text-xs font-semibold text-[var(--dim)]">Choose a pack first</span>}</span>
+              <span className={`flex items-center gap-3 ${!selected ? "opacity-40" : ""}`}>
+                <button type="button" aria-label="Decrease quantity" disabled={!selected} onClick={() => { if (selected) setQty((q) => Math.max(1, q - 1)); }} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] disabled:cursor-not-allowed"><Minus className="h-4 w-4" aria-hidden /></button>
+                <span className="font-display min-w-6 text-center font-extrabold" aria-live="polite">{selected ? qty : 1}</span>
+                <button type="button" aria-label="Increase quantity" disabled={!selected} onClick={() => { if (selected) setQty((q) => Math.min(20, q + 1)); }} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] disabled:cursor-not-allowed"><Plus className="h-4 w-4" aria-hidden /></button>
               </span>
             </div>
 
