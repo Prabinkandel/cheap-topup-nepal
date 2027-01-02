@@ -9,6 +9,7 @@ import wutheringImg from "./assets/game-wuthering-waves.webp";
 import windsImg from "./assets/game-where-winds-meet.webp";
 import mlGlobalImg from "./assets/game-mobile-legends-global.webp";
 import pubgChinaImg from "./assets/game-pubg-china.webp";
+import tiktokImg from "./assets/game-tiktok-coins.webp";
 import primeVideo from "./assets/sub-prime-video.webp";
 import kanxoNetflix from "./assets/kanxo-sub-netflix.webp";
 import kanxoCapcut from "./assets/kanxo-sub-capcut.webp";
@@ -46,6 +47,7 @@ export const GAMES: Game[] = [
   { slug: "where-winds-meet", name: "Where Winds Meet", publisher: "NetEase", category: "mobile", image: windsImg, currency: "Echo Beads", idLabel: "Player ID", idPlaceholder: "Enter your Player ID", idHelp: "Open Where Winds Meet → your profile. Copy your Player ID exactly.", zoneLabel: "", zonePlaceholder: "", description: "Top up Where Winds Meet Echo Beads and battle passes using your Player ID.", delivery: "5–30 min", popular: false, hot: false },
   { slug: "mobile-legends-global", name: "Mobile Legends Global", publisher: "Moonton", category: "mobile", image: mlGlobalImg, currency: "Diamonds", idLabel: "User ID", idPlaceholder: "e.g. 123456789", idHelp: "Open Mobile Legends → tap your avatar (top-left). The first number is your User ID, the number in brackets is your Zone ID.", zoneLabel: "Zone ID", zonePlaceholder: "e.g. 1234", description: "Mobile Legends Global diamonds with your User ID and Zone ID.", delivery: "5–30 min", popular: false, hot: false },
   { slug: "pubg-china", name: "PUBG UC", publisher: "Tencent", category: "mobile", image: pubgChinaImg, currency: "UC", idLabel: "Character ID", idPlaceholder: "e.g. 5123456789", idHelp: "Open PUBG Mobile → tap your avatar → copy your numeric Character ID.", zoneLabel: "", zonePlaceholder: "", description: "PUBG UC delivered to your Character ID.", delivery: "5–30 min", popular: false, hot: false },
+  { slug: "tiktok-coins", name: "TikTok Coins", publisher: "TikTok", category: "mobile", image: tiktokImg, currency: "Coins", idLabel: "TikTok Username", idPlaceholder: "e.g. @your_tiktok_name", idHelp: "Open TikTok → Profile. Your username is shown under your profile photo, starting with @. Copy it exactly.", zoneLabel: "", zonePlaceholder: "", description: "Buy TikTok Coins to send gifts to your favourite creators during LIVE streams.", delivery: "5–15 min", popular: false, hot: false },
 ];
 
 export interface Pack {
@@ -183,6 +185,11 @@ export const PACKS: Pack[] = [
   { game: "pubg-china", name: "1800 UC", amount: 1800, bonus: 0, price: 4148, orig: null, badge: null, sort: 3 },
   { game: "pubg-china", name: "3850 UC", amount: 3850, bonus: 0, price: 8454, orig: null, badge: null, sort: 4 },
   { game: "pubg-china", name: "8100 UC", amount: 8100, bonus: 0, price: 16716, orig: null, badge: null, sort: 5 },
+  { game: "tiktok-coins", name: "70 Coins", amount: 70, bonus: 0, price: 155, orig: null, badge: null, sort: 1 },
+  { game: "tiktok-coins", name: "350 Coins", amount: 350, bonus: 0, price: 775, orig: null, badge: null, sort: 2 },
+  { game: "tiktok-coins", name: "700 Coins", amount: 700, bonus: 0, price: 1550, orig: null, badge: null, sort: 3 },
+  { game: "tiktok-coins", name: "1400 Coins", amount: 1400, bonus: 0, price: 3100, orig: null, badge: null, sort: 4 },
+  { game: "tiktok-coins", name: "3500 Coins", amount: 3500, bonus: 0, price: 7750, orig: null, badge: null, sort: 5 },
 ];
 
 export const offerEnd = Date.parse("2027-01-05T18:15:00+05:45");

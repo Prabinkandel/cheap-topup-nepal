@@ -82,6 +82,7 @@ const ALIASES: Record<string, string> = {
   "where-winds-meet": "wwm echo beads battle pass",
   "mobile-legends-global": "ml mlbb global diamond diamonds",
   "pubg-china": "pubg uc",
+  "tiktok-coins": "tiktok coins gift live",
 };
 const GRID = "grid grid-cols-2 gap-2.5 min-[360px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6";
 const INPUT = "mt-1.5 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base outline-none transition focus:border-[var(--ink)] focus:bg-[var(--surface)]";
