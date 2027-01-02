@@ -12,7 +12,7 @@ import pubgChinaImg from "./assets/game-pubg-china.webp";
 import primeVideo from "./assets/sub-prime-video.webp";
 import kanxoNetflix from "./assets/kanxo-sub-netflix.webp";
 import kanxoCapcut from "./assets/kanxo-sub-capcut.webp";
-import kanxoSpotify from "./assets/kanxo-sub-spotify.webp";
+import kanxoSpotify from "./assets/kanxo-sub-spotify-green.webp";
 import kanxoCanva from "./assets/kanxo-sub-canva.webp";
 import kanxoYoutube from "./assets/kanxo-sub-youtube.webp";
 
@@ -45,7 +45,7 @@ export const GAMES: Game[] = [
   { slug: "wuthering-waves", name: "Wuthering Waves", publisher: "Kuro Games", category: "mobile", image: wutheringImg, currency: "Lunites", idLabel: "Player ID", idPlaceholder: "Enter your Player ID", idHelp: "Open Wuthering Waves → your profile. Copy your Player ID and Zone ID exactly.", zoneLabel: "Zone ID", zonePlaceholder: "e.g. 5678", description: "Top up Wuthering Waves Lunites and Lunite Subscription using your Player ID and Zone ID.", delivery: "5–30 min", popular: false, hot: false },
   { slug: "where-winds-meet", name: "Where Winds Meet", publisher: "NetEase", category: "mobile", image: windsImg, currency: "Echo Beads", idLabel: "Player ID", idPlaceholder: "Enter your Player ID", idHelp: "Open Where Winds Meet → your profile. Copy your Player ID exactly.", zoneLabel: "", zonePlaceholder: "", description: "Top up Where Winds Meet Echo Beads and battle passes using your Player ID.", delivery: "5–30 min", popular: false, hot: false },
   { slug: "mobile-legends-global", name: "Mobile Legends Global", publisher: "Moonton", category: "mobile", image: mlGlobalImg, currency: "Diamonds", idLabel: "User ID", idPlaceholder: "e.g. 123456789", idHelp: "Open Mobile Legends → tap your avatar (top-left). The first number is your User ID, the number in brackets is your Zone ID.", zoneLabel: "Zone ID", zonePlaceholder: "e.g. 1234", description: "Mobile Legends Global diamonds with your User ID and Zone ID.", delivery: "5–30 min", popular: false, hot: false },
-  { slug: "pubg-china", name: "PUBG UC China", publisher: "Tencent", category: "mobile", image: pubgChinaImg, currency: "UC", idLabel: "Character ID", idPlaceholder: "e.g. 5123456789", idHelp: "Open PUBG Mobile → tap your avatar → copy your numeric Character ID.", zoneLabel: "", zonePlaceholder: "", description: "PUBG UC for the China version, delivered to your Character ID.", delivery: "5–30 min", popular: false, hot: false },
+  { slug: "pubg-china", name: "PUBG UC", publisher: "Tencent", category: "mobile", image: pubgChinaImg, currency: "UC", idLabel: "Character ID", idPlaceholder: "e.g. 5123456789", idHelp: "Open PUBG Mobile → tap your avatar → copy your numeric Character ID.", zoneLabel: "", zonePlaceholder: "", description: "PUBG UC delivered to your Character ID.", delivery: "5–30 min", popular: false, hot: false },
 ];
 
 export interface Pack {

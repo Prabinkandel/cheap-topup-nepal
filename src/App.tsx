@@ -8,7 +8,7 @@ import {
 import { api, type ApiResponse } from "./api";
 import { GAMES, PACKS, SUBSCRIPTIONS, offerEnd, spotifyOffer, WHATSAPP_NUMBER, rs, type Game, type Pack, type Subscription } from "./catalog";
 import { GUIDE_PAGES, GuidePageView, GuidesHub } from "./guides";
-import payEsewa from "./assets/pay-esewa.webp";
+import payEsewa from "./assets/pay-esewa-green.webp";
 import payKhalti from "./assets/pay-khalti.webp";
 import payFonepay from "./assets/pay-fonepay.webp";
 import payImepay from "./assets/pay-imepay.webp";
@@ -31,7 +31,7 @@ const PAYMENTS = [
   { id: "imepay", name: "IME Pay", logo: payImepay },
 ] as const;
 function PaymentLogo({ pay, className = "h-6" }: { pay: (typeof PAYMENTS)[number]; className?: string }) {
-  return <img src={pay.logo} alt={`${pay.name} logo`} width={240} height={80} decoding="async" loading="lazy" className={`${className} w-auto max-w-[88px] shrink-0 object-contain`} />;
+  return <img src={pay.logo} alt={`${pay.name} logo`} width={240} height={80} decoding="async" loading="lazy" className={`${className} w-auto max-w-full shrink-0 object-contain`} />;
 }
 function WhatsAppLogo({ className = "h-5 w-5" }: { className?: string }) {
   return <img src={payWhatsapp} alt="" width={64} height={64} decoding="async" className={`${className} shrink-0 rounded-[22%] object-cover`} />;
@@ -81,7 +81,7 @@ const ALIASES: Record<string, string> = {
   "wuthering-waves": "wuwa lunites lunite",
   "where-winds-meet": "wwm echo beads battle pass",
   "mobile-legends-global": "ml mlbb global diamond diamonds",
-  "pubg-china": "pubg uc china cn",
+  "pubg-china": "pubg uc",
 };
 const GRID = "grid grid-cols-2 gap-2.5 min-[360px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6";
 const INPUT = "mt-1.5 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base outline-none transition focus:border-[var(--ink)] focus:bg-[var(--surface)]";
@@ -421,7 +421,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
                 className="mt-3 flex w-full max-w-lg items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--peach-soft)] p-3 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--accent)] active:scale-[0.99] sm:gap-3">
                 <span aria-hidden className="h-11 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
                 <span className="min-w-0 flex-1">
-                  <span className="inline-block rounded bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[var(--on-accent)]">3-Day Offer · Ends Jan 5</span>
+                  <span className="inline-block whitespace-nowrap rounded bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-normal text-[var(--on-accent)] sm:text-[10px] sm:tracking-wide">3-Day Offer · Ends Jan 5</span>
                   <span className="font-display mt-1 block truncate text-sm font-extrabold text-[var(--ink-deep)] sm:text-[15px]">Spotify Premium · 1 month</span>
                 </span>
                 <span className="shrink-0 text-right leading-tight">
@@ -456,7 +456,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             <div className="mt-2.5 grid max-w-lg grid-cols-4 gap-1.5" aria-label="Payment methods accepted: eSewa, Khalti, FonePay, IME Pay">
               {PAYMENTS.map((pay) => (
                 <span key={pay.id} className="flex h-11 min-w-0 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-1.5">
-                  <PaymentLogo pay={pay} className={pay.id === "imepay" ? "h-8" : pay.id === "khalti" ? "h-7" : pay.id === "esewa" ? "h-7" : "h-6"} />
+                  <PaymentLogo pay={pay} className={pay.id === "imepay" ? "h-8" : pay.id === "khalti" ? "h-7" : pay.id === "esewa" ? "h-8" : "h-6"} />
                 </span>
               ))}
             </div>
@@ -712,7 +712,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
 const FAQS = [
   { q: "How long does delivery take?", a: "Free Fire top-ups are usually instant after payment is confirmed on WhatsApp. Other games are delivered within the time shown on each game (5–30 minutes). You can follow your order any time on the Track Order page with your order code." },
   { q: "Is it safe? Will my account get banned?", a: "Yes, it is completely safe. We only use official ID-based top-up channels. We never ask for your password or login details." },
-  { q: "Which ID do I enter for my game?", a: "Every game has its own ID name: Free Fire — UID, PUBG Mobile / PUBG UC China — Character ID, Mobile Legends / Mobile Legends Global — User ID + Zone ID (the bracket number), Roblox — Username, Blood Strike / Where Winds Meet — Player ID, Wuthering Waves — Player ID + Zone ID. On each game page, tap “Where to find your ID?” for exact steps." },
+  { q: "Which ID do I enter for my game?", a: "Every game has its own ID name: Free Fire — UID, PUBG Mobile / PUBG UC — Character ID, Mobile Legends / Mobile Legends Global — User ID + Zone ID (the bracket number), Roblox — Username, Blood Strike / Where Winds Meet — Player ID, Wuthering Waves — Player ID + Zone ID. On each game page, tap “Where to find your ID?” for exact steps." },
   { q: "What if I entered the wrong ID / username?", a: "Contact us on WhatsApp immediately with your order code. If the top-up has not been processed yet we can correct it. Completed top-ups to a wrong ID cannot be reversed — so always check the order preview before paying." },
   { q: "Which payment methods do you accept?", a: "eSewa, Khalti, FonePay and IME Pay only. Send your order on WhatsApp for payment instructions. All prices are in Nepali Rupees and no payment is taken on this page." },
   { q: "Can I get a refund?", a: "If we are unable to deliver your order for any reason, you get a full refund to your original payment method within 24 hours." },
