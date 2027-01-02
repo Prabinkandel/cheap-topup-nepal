@@ -46,13 +46,14 @@ body { background: var(--bg); color: var(--text); font-family: "Plus Jakarta San
 }
 
 .pack-tabs { display:flex; align-items:stretch; gap:4px; padding:4px; background:var(--surface2); border-radius:14px; margin-top:12px }
-.pack-tabs button { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:6px 2px 5px; border-radius:10px; cursor:pointer; min-height:60px }
-.pack-tab-icon { display:flex; align-items:center; justify-content:center; height:20px; width:100% }
-.pack-tab-icon img { height:20px; width:auto; max-width:30px; object-fit:contain; border-radius:3px }
-.pack-tab-label { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; line-height:1.2; font-weight:800 }
-.pack-tab-count { display:block; font-size:11px; line-height:1.2; font-weight:600; color:var(--dim) }
+.pack-tabs button { flex:1 1 0; min-width:0; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:5px; padding:5px 4px; border-radius:10px; cursor:pointer; min-height:40px }
+.pack-tab-icon { display:flex; align-items:center; justify-content:center; flex:0 0 auto; width:19px; height:19px }
+.pack-tab-icon img { width:19px; height:19px; object-fit:contain; border-radius:4px }
+.pack-tab-text { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:0; text-align:left }
+.pack-tab-label { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; line-height:1.15; font-weight:800 }
+.pack-tab-count { display:block; font-size:10.5px; line-height:1.15; font-weight:700; color:var(--dim) }
 .pack-tabs button[aria-pressed=true] { background:var(--ink); color:white }
 .pack-tabs button[aria-pressed=true] .pack-tab-count { color:var(--accent) }
 .plan-sheet { scrollbar-gutter:stable; overflow-anchor:none }
 .plan-sheet button[aria-pressed] { min-width:0; overflow-wrap:anywhere }
-@media(max-width:380px){.plan-sheet{padding-inline:14px}.pack-tabs{gap:2px}.pack-tab-label{font-size:11px}}
+@media(max-width:380px){.plan-sheet{padding-inline:14px}.pack-tabs{gap:2px}.pack-tabs button{gap:4px;padding:5px 2px}.pack-tab-icon,.pack-tab-icon img{width:17px;height:17px}.pack-tab-label{font-size:10.5px}}

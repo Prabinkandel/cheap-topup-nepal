@@ -980,11 +980,15 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
                   const icon = tabIcon(game, id);
                   return (
                   <button key={id} type="button" aria-pressed={packFilter === id} onClick={() => chooseGroup(id)}>
-                    <span className="pack-tab-icon">
-                      {icon && <img src={icon} alt="" width={56} height={40} decoding="async" loading="lazy" />}
+                    {icon && (
+                      <span className="pack-tab-icon">
+                        <img src={icon} alt="" width={36} height={36} decoding="async" loading="lazy" />
+                      </span>
+                    )}
+                    <span className="pack-tab-text">
+                      <span className="pack-tab-label">{label}</span>
+                      <span className="pack-tab-count">{count}</span>
                     </span>
-                    <span className="pack-tab-label">{label}</span>
-                    <span className="pack-tab-count">{count}</span>
                   </button>
                   );
                 })}
