@@ -60,7 +60,7 @@ function PaymentStrip({ label = "We accept" }: { label?: string }) {
       <div className="mt-1.5 grid grid-cols-4 gap-1.5" aria-label="Payment methods accepted: eSewa, Khalti, FonePay, IME Pay">
         {PAYMENTS.map((pay) => (
           <span key={pay.id} className="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-[var(--border)] bg-white px-1 py-1.5">
-            <PaymentLogo pay={pay} className={pay.id === "imepay" || pay.id === "khalti" ? "h-6" : "h-5"} />
+            <PaymentLogo pay={pay} className={pay.id === "imepay" || pay.id === "khalti" || pay.id === "esewa" ? "h-6" : "h-5"} />
             <span className="text-[10px] font-extrabold leading-none text-[var(--ink)]">{pay.name}</span>
           </span>
         ))}
@@ -413,17 +413,20 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             </div>
             {!query && spotifyOffer() && (
               <button type="button" onClick={() => onSub(SUBSCRIPTIONS.find(s => s.brand === "Spotify")!)}
-                className="mt-3 flex w-full max-w-lg items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--peach-soft)] p-3 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)]/50 active:scale-[0.99]">
-                <span aria-hidden className="h-11 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                aria-label="Claim Now — Spotify Premium 1 month, 3-day offer ends Jan 5, Rs. 250"
+                className="mt-3 flex w-full max-w-lg items-center gap-2.5 rounded-xl border border-[#1db954]/50 bg-[#e9f9ef] p-3 text-left shadow-[var(--shadow-soft)] transition hover:border-[#1db954] active:scale-[0.99] sm:gap-3">
+                <span aria-hidden className="h-11 w-1.5 shrink-0 rounded-full bg-[#1db954]" />
                 <span className="min-w-0 flex-1">
-                  <span className="inline-block rounded bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[var(--on-accent)]">3-Day Offer · Ends Jan 5</span>
+                  <span className="inline-block rounded bg-[#1db954] px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-black">3-Day Offer · Ends Jan 5</span>
                   <span className="font-display mt-1 block truncate text-sm font-extrabold text-[var(--ink-deep)] sm:text-[15px]">Spotify Premium · 1 month</span>
                 </span>
                 <span className="shrink-0 text-right leading-tight">
                   <del className="block text-xs font-bold text-[var(--dim)]">Rs. 350</del>
-                  <span className="font-display block text-base font-extrabold text-[var(--accent-text)]">Rs. 250</span>
+                  <span className="font-display block text-base font-extrabold text-[#128a43]">Rs. 250</span>
                 </span>
-                <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-sm font-extrabold text-[var(--accent)]">→</span>
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#1db954] px-2.5 py-2 text-xs font-extrabold whitespace-nowrap text-black sm:px-3.5 sm:text-sm">
+                  <Gift className="h-4 w-4" aria-hidden /> Claim Now
+                </span>
               </button>
             )}
             {!query && (
@@ -448,8 +451,8 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             </ul>
             <div className="mt-2.5 grid max-w-lg grid-cols-4 gap-1.5" aria-label="Payment methods accepted: eSewa, Khalti, FonePay, IME Pay">
               {PAYMENTS.map((pay) => (
-                <span key={pay.id} className="flex h-9 min-w-0 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-1.5">
-                  <PaymentLogo pay={pay} className={pay.id === "imepay" ? "h-7" : pay.id === "khalti" ? "h-6" : "h-5"} />
+                <span key={pay.id} className="flex h-11 min-w-0 items-center justify-center rounded-lg border border-[var(--border)] bg-white px-1.5">
+                  <PaymentLogo pay={pay} className={pay.id === "imepay" ? "h-8" : pay.id === "khalti" ? "h-7" : pay.id === "esewa" ? "h-7" : "h-6"} />
                 </span>
               ))}
             </div>
@@ -653,7 +656,7 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             <div className="grid flex-1 grid-cols-4 gap-1.5 sm:max-w-md" aria-label="Payment methods accepted: eSewa, Khalti, FonePay, IME Pay">
               {PAYMENTS.map((p) => (
                 <span key={p.id} className="flex h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-[var(--border)] bg-white px-1">
-                  <PaymentLogo pay={p} className={p.id === "imepay" || p.id === "khalti" ? "h-6" : "h-5"} />
+                  <PaymentLogo pay={p} className={p.id === "imepay" || p.id === "khalti" || p.id === "esewa" ? "h-6" : "h-5"} />
                   <span className="text-[10px] font-extrabold leading-none text-[var(--ink)]">{p.name}</span>
                 </span>
               ))}
