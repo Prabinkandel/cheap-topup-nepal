@@ -5,3 +5,5 @@ src/assets/*.webp
 client/src/assets/*.webp
 /icon.webp
 .vercel
+
+.render/

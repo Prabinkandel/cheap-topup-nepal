@@ -43,3 +43,12 @@ body { background: var(--bg); color: var(--text); font-family: "Plus Jakarta San
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+.pack-tabs { display:flex; align-items:stretch; gap:4px; padding:4px; background:var(--surface2); border-radius:14px; margin-top:12px }
+.pack-tabs button { flex:1 1 auto; padding:7px 4px; border-radius:10px; font-size:12px; line-height:1.25; font-weight:800; min-height:46px; cursor:pointer }
+.pack-tabs span { display:block; font-size:11px; font-weight:600; margin-top:2px; color:var(--dim) }
+.pack-tabs button[aria-pressed=true] { background:var(--ink); color:white }
+.pack-tabs button[aria-pressed=true] span { color:var(--accent) }
+.plan-sheet { scrollbar-gutter:stable; overflow-anchor:none }
+.plan-sheet button[aria-pressed] { min-width:0; overflow-wrap:anywhere }
+@media(max-width:380px){.plan-sheet{padding-inline:14px}.pack-tabs{gap:1px}.pack-tabs button{font-size:11px}}

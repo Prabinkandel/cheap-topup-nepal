@@ -186,7 +186,7 @@ export const PACKS: Pack[] = [
 ];
 
 export const offerEnd = Date.parse("2027-01-05T18:15:00+05:45");
-export const spotifyOffer = () => Date.now() < offerEnd;
+export const spotifyOffer = () => typeof window !== "undefined" && Date.now() < offerEnd;
 export interface SubPlan { email?: boolean; label: string; price: number; orig?: number }
 export interface Subscription {
   name: string;

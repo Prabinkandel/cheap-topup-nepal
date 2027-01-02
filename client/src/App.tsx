@@ -692,7 +692,7 @@ function ProductCard({ image, alt, name, sub, price, priceLabel, delivery, badge
   ariaLabel: string; onClick: () => void; isFav?: boolean; onToggleFav?: () => void;
 }) {
   return (
-    <div className="relative h-full">
+    <div className="relative min-w-0">
     {onToggleFav && (
       <button type="button" onClick={onToggleFav} aria-pressed={!!isFav}
         aria-label={isFav ? `Remove ${name} from favorites` : `Save ${name} to favorites`}
@@ -701,8 +701,8 @@ function ProductCard({ image, alt, name, sub, price, priceLabel, delivery, badge
       </button>
     )}
     <button type="button" onClick={onClick} disabled={disabled} aria-label={ariaLabel}
-      className="group flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 text-left shadow-[var(--shadow-soft)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)]/50 hover:shadow-[var(--shadow-lift)] active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100">
-      <span className="relative block aspect-square shrink-0 overflow-hidden rounded-lg bg-[var(--surface2)]">
+      className="group flex h-full w-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 text-left shadow-[var(--shadow-soft)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)]/50 hover:shadow-[var(--shadow-lift)] active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100">
+      <span className="relative block aspect-square w-full shrink-0 overflow-hidden rounded-lg bg-[var(--surface2)]">
         <img src={image} alt={alt} width={384} height={384} decoding="async"
           sizes="(max-width: 359px) 50vw, (max-width: 639px) 33vw, (max-width: 1023px) 25vw, 180px"
           loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"}
@@ -761,6 +761,11 @@ function validateId(game: Game, idValue: string, zoneValue: string): string {
   return "";
 }
 const isMembership = (p: Pack) => /membership|weekly|monthly|twilight|prime|pass|subscription|chest|emblem|material|first purchase|all level/i.test(p.name);
+type PackFilter = "all" | "currency" | "membership" | "passes";
+function packGroup(p: Pack): PackFilter {
+  if (p.game === "free-fire" && /pass|all level/i.test(p.name)) return "passes";
+  return isMembership(p) ? "membership" : "currency";
+}
 function PackIcon({ game, pack }: { game: Game; pack: Pack }) {
   const cls = "h-4 w-4 shrink-0 text-[var(--accent-text)]";
   if (isMembership(pack)) return <Crown className={cls} aria-hidden />;
@@ -778,7 +783,8 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
   const game = GAMES.find((g) => g.slug === slug);
   const packs = useMemo(() => packsFor(slug), [slug]);
   const [selected, setSelected] = useState<Pack | null>(() => packs.find((pk) => pk.name === initialPack) ?? null);
-  const [packFilter, setPackFilter] = useState<"all" | "currency" | "membership">("all");
+  const [packFilter, setPackFilter] = useState<PackFilter>(() =>
+    selected ? packGroup(selected) : slug === "free-fire" ? "currency" : "all");
   const [savedPlayer] = useState(() => loadJSON<Record<string, { id: string; zone: string; name: string }>>("st-player-v1", {})[slug]);
   const [idValue, setIdValue] = useState(savedPlayer?.id ?? "");
   const [zoneValue, setZoneValue] = useState(savedPlayer?.zone ?? "");
@@ -819,7 +825,21 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
   const add = () => { const it = buildItem(); if (it) { onAdd(it); onOpenCart(); } };
 
   const regular = packs.filter((p) => !isMembership(p));
-  const memberships = packs.filter(isMembership);
+  const memberships = packs.filter(p => packGroup(p) === "membership");
+  const passes = packs.filter(p => packGroup(p) === "passes");
+  const tabs: [PackFilter, string, number][] = [
+    ["currency", game.currency, regular.length],
+    ["membership", passes.length ? "Memberships" : "Memberships & passes", memberships.length],
+    ["passes", "Passes", passes.length],
+    ["all", "All", packs.length],
+  ];
+  const chooseGroup = (id: PackFilter) => {
+    if (selected && id !== "all" && packGroup(selected) !== id) {
+      setSelected(null);
+      setQty(1);
+    }
+    setPackFilter(id);
+  };
   const unitPacks = regular.filter((p) => p.amount > 0);
   const bestPack = unitPacks.length > 2
     ? unitPacks.reduce((a, b) => (b.price / (b.amount + b.bonus) < a.price / (a.amount + a.bonus) ? b : a))
@@ -833,7 +853,7 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
         return (
           <button key={p.name} type="button" aria-pressed={active} aria-label={`${p.name}, ${rs(p.price)}`}
             onClick={() => setSelected(p)}
-            className={`relative flex h-full min-h-[122px] flex-col rounded-xl border-2 p-3 text-left shadow-[var(--shadow-soft)] transition active:scale-[0.98] ${
+            className={`relative flex min-w-0 min-h-[122px] flex-col rounded-xl border-2 p-3 text-left shadow-[var(--shadow-soft)] transition active:scale-[0.98] ${
               active ? "border-[var(--accent)] bg-[var(--ink-soft)]" : "border-transparent bg-[var(--surface)] hover:border-[var(--peach)]"}`}>
             {active && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]"><Check className="h-3.5 w-3.5" aria-hidden /></span>}
             <span className="flex items-center gap-1.5 pr-5">
@@ -892,27 +912,24 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
           </a>
         </div>
       ) : (
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_380px]">
+        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
           <section aria-label="Choose your pack">
             <h2 className="font-display text-base font-extrabold sm:text-lg">1. Choose your pack</h2>
-            {memberships.length > 0 && regular.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filter packs">
-                {([["all", `All (${packs.length})`], ["currency", `${game.currency} (${regular.length})`], ["membership", `Memberships & passes (${memberships.length})`]] as const).map(([id, label]) => (
-                  <button key={id} type="button" aria-pressed={packFilter === id} onClick={() => setPackFilter(id)}
-                    className={`rounded-lg px-3 py-2 text-[12px] font-bold transition active:scale-95 ${packFilter === id ? "bg-[var(--ink)] text-white" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--dim)]"}`}>
-                    {label}
+            {regular.length > 0 && (memberships.length + passes.length > 0) && (
+              <div className="pack-tabs" role="group" aria-label="Filter packs">
+                {tabs.filter(([, , count]) => count).map(([id, label, count]) => (
+                  <button key={id} type="button" aria-pressed={packFilter === id} onClick={() => chooseGroup(id)}>
+                    {label} <span>{count}</span>
                   </button>
                 ))}
               </div>
             )}
-            {regular.length > 0 && packFilter !== "membership" && packGrid(regular)}
-            {memberships.length > 0 && packFilter !== "currency" && (
-              <>
-                <h3 className="font-display mt-5 flex items-center gap-1.5 text-sm font-extrabold text-[var(--dim)]">
-                  <Crown className="h-4 w-4 text-[var(--accent-text)]" aria-hidden /> Memberships &amp; passes
-                </h3>
-                {packGrid(memberships)}
-              </>
+            {(packFilter === "all" || packFilter === "currency") && packGrid(regular)}
+            {memberships.length > 0 && (packFilter === "all" || packFilter === "membership") && (
+              <div><h3 className="mt-4 text-sm font-bold">{passes.length ? "Memberships" : "Memberships & passes"}</h3>{packGrid(memberships)}</div>
+            )}
+            {passes.length > 0 && (packFilter === "all" || packFilter === "passes") && (
+              <div><h3 className="mt-4 text-sm font-bold">Level passes</h3>{packGrid(passes)}</div>
             )}
           </section>
 
@@ -1067,7 +1084,7 @@ function SubSheet({ sub, onClose, onAdd, onBuyNow }: {
   };
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal="true" aria-label={sub.name} onClick={onClose}>
-      <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain animate-pop rounded-t-2xl bg-[var(--surface)] p-5 pb-safe shadow-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="plan-sheet max-h-[92dvh] w-full max-w-lg overflow-y-auto overscroll-contain animate-pop rounded-t-2xl bg-[var(--surface)] p-5 pb-safe shadow-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-3">
           <img src={sub.image} alt={`${sub.name} subscription`} width={384} height={384} decoding="async" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
           <div className="min-w-0">
@@ -1085,7 +1102,7 @@ function SubSheet({ sub, onClose, onAdd, onBuyNow }: {
               <button key={p.label} type="button" aria-pressed={active} aria-label={`${p.label}, ${rs(p.price)}`} onClick={() => setPlan(p)}
                 className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left transition active:scale-[0.99] ${active ? "border-[var(--accent)] bg-[var(--ink-soft)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
                 <span className="flex min-w-0 items-center gap-2 break-words text-sm font-semibold">
-                  {active && <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]"><Check className="h-3.5 w-3.5" aria-hidden /></span>}
+                  <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${active ? "border-transparent bg-[var(--accent)]" : "border-[var(--border)]"}`}>{active && <Check className="h-3.5 w-3.5" />}</span>
                   {p.label}
                 </span>
                 <span className="flex shrink-0 flex-col items-end text-right">
@@ -1097,15 +1114,15 @@ function SubSheet({ sub, onClose, onAdd, onBuyNow }: {
             );
           })}
         </div>
-        {needsEmail && <><label className="mt-4 block text-sm font-bold" htmlFor="sub-email">Your email *</label>
+        {(needsEmail || sub.plans.some(p => p.email)) && <div className="mt-4 min-h-24">{needsEmail ? <><label className="block text-sm font-bold" htmlFor="sub-email">Your email *</label>
         <input id="sub-email" type="email" value={email} onBlur={() => setTouched(true)} onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com" autoComplete="email" aria-invalid={touched && !emailOk} className={INPUT} />
-        {touched && !emailOk && <p role="alert" className="mt-2.5 rounded-2xl bg-[var(--danger)]/15 px-3 py-2.5 text-sm font-semibold text-red-700">Enter your email — delivery/activation goes there.</p>}</>}
+        {touched && !emailOk && <p role="alert" className="mt-2.5 rounded-2xl bg-[var(--danger)]/15 px-3 py-2.5 text-sm font-semibold text-red-700">Enter your email — delivery/activation goes there.</p>}</> : <p className="rounded-xl bg-[var(--peach-soft)] p-4 text-sm">Account details will be sent on WhatsApp after payment. No email needed.</p>}</div>}
         <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-sm">
-          <span className="text-[var(--dim)]">{plan ? plan.label : "Plan"}</span>
+          <span className="text-[var(--dim)]">Selected plan total</span>
           <span className="font-display text-xl font-extrabold text-[var(--accent-text)]">{plan ? rs(plan.price) : "—"}</span>
         </div>
-        {!valid && <p className="mt-1 text-xs font-medium text-[var(--dim)]">Enter your email to continue.</p>}
+
         <div className="mt-4"><PaymentStrip /></div>
         <button type="button" disabled={!valid} onClick={() => { const it = build(); if (it) onBuyNow(it); }}
           className="font-display mt-3 w-full rounded-lg bg-[var(--accent)] py-3.5 font-extrabold text-[var(--on-accent)] disabled:opacity-40">

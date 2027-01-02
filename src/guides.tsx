@@ -1,6 +1,6 @@
 // Guides & Information pages — original Cheap TopUp Nepal wording.
 // Prices and ID help come straight from catalog.ts so they can never drift.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft, ArrowRight, BookOpen, Clock, Crown, FileText, Gamepad2, HelpCircle,
   Info, KeyRound, MessageCircle, RotateCcw, Search, ShieldCheck, Wallet, X,
@@ -32,12 +32,12 @@ const orderSteps = (idName: string): string[] => [
   `Enter your ${idName} carefully. Double-check every digit — the top-up goes to exactly this account.`,
   "Tap Buy Now or Add to Cart, then check the order preview: pack, ID and total in Rs.",
   "Send the order on WhatsApp and pay with eSewa, Khalti, FonePay or IME Pay. Payment details are shared on WhatsApp after your preview.",
-  "Once payment is confirmed, your top-up is delivered to your account. Keep your order code to track it any time.",
+  "Once payment is confirmed, your top-up is delivered to your account. Keep your order code. This browser saves a local record; ask on WhatsApp for live delivery updates.",
 ];
 
-const gameGuides: GuidePage[] = GAMES.map((g) => {
+const gameGuides: GuidePage[] = GAMES.filter(g => !g.comingSoon).map((g) => {
   const packs = PACKS.filter((p) => p.game === g.slug).sort((a, b) => a.sort - b.sort);
-  const shown = packs.slice(0, 10);
+
   const idName = g.zoneLabel ? `${g.idLabel} and ${g.zoneLabel}` : g.idLabel;
   return {
     slug: `how-to-top-up-${g.slug}`,
@@ -48,15 +48,21 @@ const gameGuides: GuidePage[] = GAMES.map((g) => {
     intro: `${g.description} On Cheap TopUp Nepal you order with only your ${idName} — we never ask for your password or login. Delivery: ${g.delivery}.`,
     gameSlug: g.slug,
     sections: [
+      ...(g.slug === "free-fire" ? [{
+        h: "Diamonds, memberships or level passes?",
+        body: [
+          "Diamonds opens first. Choose a one-time amount, such as 100 Diamonds, if you want a currency top-up. The price under each pack is in Nepalese rupees.",
+          "Choose Memberships to compare Weekly Lite, Weekly, Monthly and the combined plan. Check the duration and claim schedule in Free Fire before ordering.",
+          "Choose Passes for a specific level from 6 to 30. Check your level and whether you already own the pass before buying. All shows every option together."
+        ],
+      }] : []),
       { h: `Step by step: ${g.name} top-up`, steps: orderSteps(idName) },
       {
         h: `${g.name} price list (NPR)`,
-        body: packs.length > shown.length
-          ? [`Popular packs are listed below. Open the ${g.name} page to see all ${packs.length} packs with current prices.`]
-          : ["All packs and current prices are listed below."],
+        body: ["All packs and current prices are listed below."],
         table: {
           head: ["Pack", "Price"],
-          rows: shown.map((p) => [p.name, p.orig ? `${rs(p.price)} (was ${rs(p.orig)})` : rs(p.price)]),
+          rows: packs.map((p) => [p.name, p.orig ? `${rs(p.price)} (was ${rs(p.orig)})` : rs(p.price)]),
         },
       },
       { h: `Where to find your ${g.idLabel}`, body: [g.idHelp] },
@@ -107,7 +113,7 @@ const infoPages: GuidePage[] = [
           "Pick your payment method at checkout: eSewa, Khalti, FonePay or IME Pay. WhatsApp is not a payment option.",
           "Send the order on WhatsApp. We reply with the payment details for the method you chose.",
           "Pay the exact total shown in your preview, then send the payment screenshot or reference on WhatsApp.",
-          "Once payment is confirmed, your top-up is processed and you can track it with your order code.",
+          "Once payment is confirmed, your top-up is processed and you can ask for an update on WhatsApp with your order code.",
         ],
       },
       {
@@ -376,26 +382,9 @@ const ICONS: Record<string, typeof BookOpen> = {
 };
 const iconFor = (p: GuidePage) => ICONS[p.slug] ?? (p.gameSlug ? Gamepad2 : BookOpen);
 
-export function usePageMeta(title: string, description: string) {
-  useEffect(() => {
-    const prevTitle = document.title;
-    const meta = document.querySelector('meta[name="description"]');
-    const prevDesc = meta?.getAttribute("content") ?? "";
-    document.title = title;
-    meta?.setAttribute("content", description);
-    return () => {
-      document.title = prevTitle;
-      if (prevDesc) meta?.setAttribute("content", prevDesc);
-    };
-  }, [title, description]);
-}
-
-export function GuidesHub({ onOpen, onBack }: { onOpen: (slug: string) => void; onBack: () => void }) {
+export function GuidesHub({ onBack }: { onBack: () => void }) {
   const [query, setQuery] = useState("");
-  usePageMeta(
-    "Guides & Information — Cheap TopUp Nepal",
-    "How to top up Free Fire, PUBG, Mobile Legends and Roblox in Nepal, find your Player ID, pay with eSewa/Khalti/FonePay/IME Pay, plus refund policy, terms, privacy and FAQ.",
-  );
+
   const q = query.trim().toLowerCase();
   const matches = GUIDE_PAGES.filter(
     (p) => !q || `${p.title} ${p.blurb}`.toLowerCase().includes(q),
@@ -411,6 +400,11 @@ export function GuidesHub({ onOpen, onBack }: { onOpen: (slug: string) => void; 
       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--dim)]">
         How to top up each game, find your Player ID, pay with eSewa, Khalti, FonePay or IME Pay — plus delivery, refunds, terms and contact.
       </p>
+      <nav aria-label="Quick help" className="mt-4 flex flex-wrap gap-2">
+        {[["how-to-find-your-player-id","Find player ID"],["payment-guide","How to pay"],["subscriptions-guide","Subscription plans"],["contact","Get help"]].map(([slug,title])=>(
+          <a key={slug} href={"/guides/"+slug} className="rounded-full border border-[var(--border)] bg-white px-3 py-2 text-sm font-bold hover:bg-[var(--accent-soft)]">{title}</a>
+        ))}
+      </nav>
       <div className="mt-4 flex max-w-lg items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-1.5 pr-4 transition focus-within:border-[var(--ink)]">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)]">
           <Search className="h-5 w-5 text-[var(--on-accent)]" aria-hidden />
@@ -429,11 +423,11 @@ export function GuidesHub({ onOpen, onBack }: { onOpen: (slug: string) => void; 
             <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)]">
               <span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" /> {group}
             </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {pages.map((p) => {
                 const Icon = iconFor(p);
                 return (
-                  <button key={p.slug} type="button" onClick={() => onOpen(p.slug)} aria-label={p.title}
+                  <a key={p.slug} href={"/guides/" + p.slug} aria-label={p.title}
                     className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.99]">
                     <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-soft)]">
                       <Icon className="h-5 w-5 text-[var(--accent-text)]" aria-hidden />
@@ -443,7 +437,7 @@ export function GuidesHub({ onOpen, onBack }: { onOpen: (slug: string) => void; 
                     <span className="mt-2 flex items-center gap-1 text-[13px] font-extrabold text-[var(--accent-text)]">
                       Read guide <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </span>
-                  </button>
+                  </a>
                 );
               })}
             </div>
@@ -459,14 +453,11 @@ export function GuidesHub({ onOpen, onBack }: { onOpen: (slug: string) => void; 
   );
 }
 
-export function GuidePageView({ slug, onOpen, onBack, onGuides, onGame }: {
-  slug: string; onOpen: (slug: string) => void; onBack: () => void; onGuides: () => void; onGame: (slug: string) => void;
+export function GuidePageView({ slug, onBack, onGuides }: {
+  slug: string; onBack: () => void; onGuides: () => void;
 }) {
   const page = guideBySlug(slug);
-  usePageMeta(
-    page ? `${page.title} — Cheap TopUp Nepal` : "Guides — Cheap TopUp Nepal",
-    page?.meta ?? "Guides and information for Cheap TopUp Nepal.",
-  );
+
   if (!page) {
     return (
       <main className="mx-auto max-w-3xl px-3 pb-4 sm:px-4">
@@ -488,7 +479,7 @@ export function GuidePageView({ slug, onOpen, onBack, onGuides, onGame }: {
         <span aria-hidden>/</span>
         <button type="button" onClick={onGuides}>Guides &amp; Information</button>
         <span aria-hidden>/</span>
-        <span aria-current="page" className="text-[var(--ink)]">{page.group}</span>
+        <span aria-current="page" className="text-[var(--ink)]">{page.title}</span>
       </nav>
 
       <article className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-soft)] sm:p-7">
@@ -507,8 +498,13 @@ export function GuidePageView({ slug, onOpen, onBack, onGuides, onGame }: {
         <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-[var(--ink-deep)] sm:text-3xl">{page.title}</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-[var(--dim)]">{page.intro}</p>
 
-        {page.sections.map((s) => (
-          <section key={s.h} aria-label={s.h} className="mt-6">
+        {game && <a href={"/games/"+game.slug} className="mt-4 inline-block rounded-xl bg-[var(--accent)] px-4 py-3 font-bold">View {game.name} packs →</a>}
+        {page.sections.length > 1 && <nav aria-label="On this page" className="mt-5 rounded-xl bg-[var(--peach-soft)] p-4">
+          <h2 className="font-bold">On this page</h2>
+          {page.sections.map((s,i)=><a className="block py-1.5 text-sm font-semibold text-[var(--accent-text)] underline underline-offset-4" key={s.h} href={"#section-"+i}>{s.h}</a>)}
+        </nav>}
+        {page.sections.map((s,i) => (
+          <section id={"section-"+i} style={{scrollMarginTop:100}} key={s.h} aria-label={s.h} className="mt-6">
             <h2 className="font-display text-lg font-extrabold tracking-tight text-[var(--ink-deep)]">{s.h}</h2>
             {s.body?.map((para) => (
               <p key={para.slice(0, 40)} className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{para}</p>
@@ -565,10 +561,10 @@ export function GuidePageView({ slug, onOpen, onBack, onGuides, onGame }: {
 
         <div className="mt-7 grid gap-2 sm:grid-cols-2">
           {game ? (
-            <button type="button" onClick={() => onGame(game.slug)}
+            <a href={"/games/" + game.slug}
               className="font-display rounded-lg bg-[var(--accent)] py-3.5 font-extrabold text-[var(--on-accent)]">
               Top up {game.name} now
-            </button>
+            </a>
           ) : (
             <button type="button" onClick={onBack}
               className="font-display rounded-lg bg-[var(--accent)] py-3.5 font-extrabold text-[var(--on-accent)]">
@@ -586,11 +582,11 @@ export function GuidePageView({ slug, onOpen, onBack, onGuides, onGame }: {
         <h2 className="font-display flex items-center gap-2 text-lg font-extrabold tracking-tight text-[var(--ink-deep)]">
           <span aria-hidden className="h-5 w-1.5 rounded-full bg-[var(--accent)]" /> More {page.group.toLowerCase()}
         </h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {related.map((p) => {
             const Icon = iconFor(p);
             return (
-              <button key={p.slug} type="button" onClick={() => onOpen(p.slug)} aria-label={p.title}
+              <a key={p.slug} href={"/guides/" + p.slug} aria-label={p.title}
                 className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-[var(--shadow-soft)] transition hover:border-[var(--ink)] active:scale-[0.99]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)]">
                   <Icon className="h-5 w-5 text-[var(--accent-text)]" aria-hidden />
@@ -600,7 +596,7 @@ export function GuidePageView({ slug, onOpen, onBack, onGuides, onGame }: {
                   <span className="mt-0.5 block truncate text-[13px] text-[var(--dim)]">{p.blurb}</span>
                 </span>
                 <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-[var(--dim)]" aria-hidden />
-              </button>
+              </a>
             );
           })}
         </div>
