@@ -979,11 +979,12 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
                 {tabs.filter(([, , count]) => count).map(([id, label, count]) => {
                   const icon = tabIcon(game, id);
                   return (
-                  <button key={id} type="button" aria-pressed={packFilter === id} onClick={() => chooseGroup(id)}
-                    className="flex flex-col items-center justify-center">
-                    {icon && <img src={icon} alt="" width={64} height={48} decoding="async" loading="lazy"
-                      className="mb-1 h-6 w-auto max-w-[38px] shrink-0 rounded-[4px] object-contain" />}
-                    {label} <span>{count}</span>
+                  <button key={id} type="button" aria-pressed={packFilter === id} onClick={() => chooseGroup(id)}>
+                    <span className="pack-tab-icon">
+                      {icon && <img src={icon} alt="" width={56} height={40} decoding="async" loading="lazy" />}
+                    </span>
+                    <span className="pack-tab-label">{label}</span>
+                    <span className="pack-tab-count">{count}</span>
                   </button>
                   );
                 })}
