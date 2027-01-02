@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#20180f"/><path d="M42 15a20 20 0 1 0 7 29" fill="none" stroke="#ffbb08" stroke-width="8" stroke-linecap="round"/><path d="M48 6 23 33h11l-5 21 25-28H43Z" fill="#fff9ec"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cheap TopUp Nepal logo">
+  <rect width="64" height="64" rx="14" fill="#1d160f"/>
+  <path d="M45.5 21.5A15 15 0 1 0 45.5 42.5" fill="none" stroke="#ffffff" stroke-width="8"/>
+  <path d="M32 17l8.5 10h-4.8v17h-7.4V27h-4.8z" fill="#ffb800"/>
+</svg>
