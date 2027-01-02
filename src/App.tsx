@@ -14,6 +14,11 @@ import payFonepay from "./assets/pay-fonepay.webp";
 import payImepay from "./assets/pay-imepay.webp";
 import payWhatsapp from "./assets/pay-whatsapp.webp";
 import logoMark from "./assets/logo.svg";
+import tabFfDiamond from "./assets/tab-ff-diamond.webp";
+import tabFfMembership from "./assets/tab-ff-membership.webp";
+import tabFfLevelup from "./assets/tab-ff-levelup.webp";
+import tabPubgUc from "./assets/tab-pubg-uc.webp";
+import tabMlDiamond from "./assets/tab-ml-diamond.webp";
 
 const FIELDS = { placeOrder: { customerName: { name: "customerName", maxLength: 80 }, customerWhatsapp: { name: "customerWhatsapp", maxLength: 20 }, customerEmail: { name: "customerEmail", maxLength: 120 } }, trackOrder: { code: { name: "code", maxLength: 20 } } };
 
@@ -806,6 +811,19 @@ function packGroup(p: Pack): PackFilter {
   if (p.game === "free-fire" && /pass|all level/i.test(p.name)) return "passes";
   return isMembership(p) ? "membership" : "currency";
 }
+// Real currency/pass artwork for the pack filter tabs (small PNG/WebP pics).
+// Only games with a real image get one — no fake icons elsewhere.
+function tabIcon(game: Game, id: PackFilter): string | null {
+  if (id === "all") return game.image;
+  if (game.slug === "free-fire") {
+    if (id === "currency") return tabFfDiamond;
+    if (id === "membership") return tabFfMembership;
+    if (id === "passes") return tabFfLevelup;
+  }
+  if (id === "currency" && (game.slug === "pubg-mobile" || game.slug === "pubg-china")) return tabPubgUc;
+  if (id === "currency" && (game.slug === "mobile-legends" || game.slug === "mobile-legends-global")) return tabMlDiamond;
+  return null;
+}
 function PackIcon({ game, pack }: { game: Game; pack: Pack }) {
   const cls = "h-4 w-4 shrink-0 text-[var(--accent-text)]";
   if (isMembership(pack)) return <Crown className={cls} aria-hidden />;
@@ -958,11 +976,17 @@ function GamePage({ slug, initialPack, isFav, onToggleFav, onBack, onGame, onAdd
             <h2 className="font-display text-base font-extrabold sm:text-lg">1. Choose your pack</h2>
             {regular.length > 0 && (memberships.length + passes.length > 0) && (
               <div className="pack-tabs" role="group" aria-label="Filter packs">
-                {tabs.filter(([, , count]) => count).map(([id, label, count]) => (
-                  <button key={id} type="button" aria-pressed={packFilter === id} onClick={() => chooseGroup(id)}>
+                {tabs.filter(([, , count]) => count).map(([id, label, count]) => {
+                  const icon = tabIcon(game, id);
+                  return (
+                  <button key={id} type="button" aria-pressed={packFilter === id} onClick={() => chooseGroup(id)}
+                    className="flex flex-col items-center justify-center">
+                    {icon && <img src={icon} alt="" width={64} height={48} decoding="async" loading="lazy"
+                      className="mb-1 h-6 w-auto max-w-[38px] shrink-0 rounded-[4px] object-contain" />}
                     {label} <span>{count}</span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             )}
             {(packFilter === "all" || packFilter === "currency") && packGrid(regular)}
