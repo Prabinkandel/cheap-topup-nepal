@@ -9,7 +9,7 @@ import wutheringImg from "./assets/game-wuthering-waves.webp";
 import windsImg from "./assets/game-where-winds-meet.webp";
 import mlGlobalImg from "./assets/game-mobile-legends-global.webp";
 import pubgChinaImg from "./assets/game-pubg-china.webp";
-import primeVideo from "./assets/prime.svg";
+import primeVideo from "./assets/sub-prime-video.webp";
 import kanxoNetflix from "./assets/kanxo-sub-netflix.webp";
 import kanxoCapcut from "./assets/kanxo-sub-capcut.webp";
 import kanxoSpotify from "./assets/kanxo-sub-spotify.webp";

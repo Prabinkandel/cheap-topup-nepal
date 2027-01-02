@@ -12,6 +12,7 @@ import payEsewa from "./assets/pay-esewa.webp";
 import payKhalti from "./assets/pay-khalti.webp";
 import payFonepay from "./assets/pay-fonepay.webp";
 import payImepay from "./assets/pay-imepay.webp";
+import payWhatsapp from "./assets/pay-whatsapp.webp";
 import logoMark from "./assets/logo.svg";
 
 const FIELDS = { placeOrder: { customerName: { name: "customerName", maxLength: 80 }, customerWhatsapp: { name: "customerWhatsapp", maxLength: 20 }, customerEmail: { name: "customerEmail", maxLength: 120 } }, trackOrder: { code: { name: "code", maxLength: 20 } } };
@@ -33,13 +34,7 @@ function PaymentLogo({ pay, className = "h-6" }: { pay: (typeof PAYMENTS)[number
   return <img src={pay.logo} alt={`${pay.name} logo`} width={240} height={80} decoding="async" loading="lazy" className={`${className} w-auto max-w-[88px] shrink-0 object-contain`} />;
 }
 function WhatsAppLogo({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden className={className + " shrink-0"}>
-      <rect width="32" height="32" rx="8" fill="var(--ink-deep)" />
-      <path d="M7 25l1.4-5A10 10 0 1 1 12 24Z" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M11 11q-2 3 3 8t8 1l-4-2-1.5 1q-3-1.5-4-4l1-1.5-1.5-3Z" fill="white" />
-    </svg>
-  );
+  return <img src={payWhatsapp} alt="" width={64} height={64} decoding="async" className={`${className} shrink-0 rounded-[22%] object-cover`} />;
 }
 type PaymentId = (typeof PAYMENTS)[number]["id"];
 const paymentName = (id: string) => PAYMENTS.find((p) => p.id === id)?.name ?? (id === "whatsapp" ? "WhatsApp (old order)" : id);
@@ -84,7 +79,7 @@ const ALIASES: Record<string, string> = {
   "mobile-legends-global": "ml mlbb global diamond diamonds",
   "pubg-china": "pubg uc china cn",
 };
-const GRID = "grid grid-cols-2 gap-2 min-[440px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6";
+const GRID = "grid grid-cols-2 gap-2.5 min-[360px]:grid-cols-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6";
 const INPUT = "mt-1.5 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base outline-none transition focus:border-[var(--ink)] focus:bg-[var(--surface)]";
 // Repeat-buying convenience: cart, contact details and Player IDs stay on the
 // customer's own device only (localStorage), never sent anywhere extra.
@@ -418,8 +413,8 @@ function Home({ recent, favorites, onToggleFav, onGame, onSub, onGuide, onGuides
             </div>
             {!query && spotifyOffer() && (
               <button type="button" onClick={() => onSub(SUBSCRIPTIONS.find(s => s.brand === "Spotify")!)}
-                className="mt-3 flex w-full max-w-lg items-center justify-between gap-2 rounded-xl bg-[var(--ink-deep)] px-3 py-3 text-left text-sm font-bold text-white">
-                <span><span className="block text-xs font-extrabold text-[var(--accent)]">3-DAY OFFER · ENDS JAN 5</span>Spotify Premium · 1 month</span>
+                className="mt-3 flex w-full max-w-lg items-center justify-between gap-2 rounded-xl bg-[#143327] px-3 py-3 text-left text-sm font-bold text-white">
+                <span><span className="block text-xs font-extrabold text-[#85f6ac]">3-DAY OFFER · ENDS JAN 5</span>Spotify Premium · 1 month</span>
                 <span className="shrink-0 text-right"><del className="block text-xs text-white/75">Rs. 350</del>Rs. 250 →</span>
               </button>
             )}
@@ -726,12 +721,12 @@ function ProductCard({ image, alt, name, sub, price, priceLabel, delivery, badge
       <button type="button" onClick={onToggleFav} aria-pressed={!!isFav}
         aria-label={isFav ? `Remove ${name} from favorites` : `Save ${name} to favorites`}
         className="absolute right-2.5 top-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 shadow-[var(--shadow-soft)] transition active:scale-90">
-        <Heart className={`h-[18px] w-[18px] ${isFav ? "fill-[var(--danger)] text-[var(--danger)]" : "text-[var(--dim)]"}`} aria-hidden />
+        <Heart className={`h-4 w-4 lg:h-[18px] lg:w-[18px] ${isFav ? "fill-[var(--danger)] text-[var(--danger)]" : "text-[var(--dim)]"}`} aria-hidden />
       </button>
     )}
     <button type="button" onClick={onClick} disabled={disabled} aria-label={ariaLabel}
       className="group flex h-full w-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 text-left shadow-[var(--shadow-soft)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)]/50 hover:shadow-[var(--shadow-lift)] active:scale-[0.98] disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100">
-      <span className="relative block aspect-square w-full shrink-0 overflow-hidden rounded-lg bg-[var(--surface2)]">
+      <span className="relative block aspect-[5/4] w-full shrink-0 overflow-hidden rounded-lg bg-[var(--surface2)] lg:aspect-square">
         <img src={image} alt={alt} width={384} height={384} decoding="async"
           sizes="(max-width: 359px) 50vw, (max-width: 639px) 33vw, (max-width: 1023px) 25vw, 180px"
           loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"}
@@ -741,7 +736,7 @@ function ProductCard({ image, alt, name, sub, price, priceLabel, delivery, badge
       <span className="flex flex-1 flex-col px-1 pb-1 pt-2">
         <span className="line-clamp-2 block min-h-8 text-[12px] font-extrabold leading-tight text-[var(--ink-deep)] sm:min-h-9 sm:text-[13px]">{name}</span>
         <span className="mt-0.5 block truncate text-[11px] font-medium text-[var(--dim)]">{sub}</span>
-        <span className="mt-auto flex flex-col items-start gap-1 pt-2.5">
+        <span className="mt-auto flex flex-col items-start gap-0.5 pt-1.5 lg:gap-1 lg:pt-2.5">
           {price !== null ? (
             <span className="text-[12px] font-extrabold text-[var(--accent-text)] sm:text-[13px]">From {rs(price)}</span>
           ) : (
