@@ -18,7 +18,7 @@
   --accent: #ffb800; --accent-soft: rgb(255 184 0 / 0.18); --accent-text: #8a5a00; --on-accent: #1a1200;
   --ink: #2a2118; --ink-deep: #1d160f; --ink-soft: #fff2d4;
   --peach: #f3e3c8; --peach-soft: #f8f1e4;
-  --success: #b45309; --wa: #1da851; --danger: #dc2626; --radius: 12px;
+  --success: #b45309; --wa: var(--ink-deep); --danger: #dc2626; --radius: 12px;
   --space-surface: var(--surface); --space-surface-alt: var(--surface2);
   --space-muted: var(--dim); --space-border: var(--border); --space-accent: var(--accent);
   --shadow-soft: 0 1px 3px rgb(42 33 24 / 0.06);
@@ -52,3 +52,5 @@ body { background: var(--bg); color: var(--text); font-family: "Plus Jakarta San
 .plan-sheet { scrollbar-gutter:stable; overflow-anchor:none }
 .plan-sheet button[aria-pressed] { min-width:0; overflow-wrap:anywhere }
 @media(max-width:380px){.plan-sheet{padding-inline:14px}.pack-tabs{gap:1px}.pack-tabs button{font-size:11px}}
+
+img[alt="eSewa logo"], img[alt^="Spotify"], img[src*="sub-spotify"] { filter: grayscale(1) contrast(1.15); }
