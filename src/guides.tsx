@@ -156,7 +156,7 @@ const infoPages: GuidePage[] = [
       },
       {
         h: "Subscriptions",
-        body: ["Subscription plans are activated on your email or sent on WhatsApp, depending on the plan you choose. The plan name tells you which one — for example, Canva Pro and YouTube Premium activate on your email, while Netflix, Capcut Pro and Spotify account details are sent on WhatsApp."],
+        body: ["Subscription plans are activated on your email or sent on WhatsApp, depending on the plan you choose. The plan name tells you which one — for example, Canva Pro and YouTube Premium activate on your email, while Netflix, Prime Video, CapCut Pro and Spotify account details are sent on WhatsApp."],
       },
       {
         h: "If delivery is delayed",
@@ -172,14 +172,14 @@ const infoPages: GuidePage[] = [
     title: "How Subscriptions Work",
     meta: "Netflix, Capcut Pro, Spotify Premium, Canva Pro and YouTube Premium in Nepal — plans, prices and how activation works on Cheap TopUp Nepal.",
     group: "Guides",
-    blurb: "Netflix, Spotify, Canva, YouTube & Capcut plans",
-    intro: "Pick a plan, enter your email, check the preview, send the order on WhatsApp and pay with eSewa, Khalti, FonePay or IME Pay. How you receive it depends on the plan, as listed below.",
+    blurb: "Netflix, Prime Video, Spotify, Canva, YouTube & Capcut plans",
+    intro: "Pick a plan, enter your email if requested, check the preview, send the order on WhatsApp and pay with eSewa, Khalti, FonePay or IME Pay. How you receive it depends on the plan, as listed below.",
     sections: SUBSCRIPTIONS.map((s) => ({
       h: s.name,
       body: [s.note],
       table: {
         head: ["Plan", "Price"],
-        rows: s.plans.map((p) => [p.label, p.orig ? `${rs(p.price)} (was ${rs(p.orig)})` : rs(p.price)]),
+        get rows() { return s.plans.map((p) => [p.label, p.orig ? `${rs(p.price)} (was ${rs(p.orig)})` : rs(p.price)]); },
       },
     })),
     faqs: [
@@ -202,7 +202,7 @@ const infoPages: GuidePage[] = [
       { q: "Which payment methods do you accept?", a: "eSewa, Khalti, FonePay and IME Pay only. WhatsApp is not a payment method — it is only used to send your order and receive payment details. All prices are in Nepali Rupees and no payment is taken on this website." },
       { q: "How do I track my order?", a: "Use the Track Order page with the order code you received at checkout. It shows your order status, items and total." },
       { q: "Can I get a refund?", a: "If we are unable to deliver your order for any reason, you get a full refund to your original payment method within 24 hours. See the Refund Policy page for details." },
-      { q: "Do you need my password?", a: "Never. Game top-ups need only your Player ID, and subscriptions need only your email. Anyone asking for your password or OTP is not us." },
+      { q: "Do you need my password?", a: "Never. Game top-ups need only your Player ID, and only some subscription plans require an email. Anyone asking for your password or OTP is not us." },
     ],
   },
   {

@@ -9,6 +9,7 @@ import wutheringImg from "./assets/game-wuthering-waves.webp";
 import windsImg from "./assets/game-where-winds-meet.webp";
 import mlGlobalImg from "./assets/game-mobile-legends-global.webp";
 import pubgChinaImg from "./assets/game-pubg-china.webp";
+import primeVideo from "./assets/prime.svg";
 import kanxoNetflix from "./assets/kanxo-sub-netflix.webp";
 import kanxoCapcut from "./assets/kanxo-sub-capcut.webp";
 import kanxoSpotify from "./assets/kanxo-sub-spotify.webp";
@@ -184,7 +185,9 @@ export const PACKS: Pack[] = [
   { game: "pubg-china", name: "8100 UC", amount: 8100, bonus: 0, price: 16716, orig: null, badge: null, sort: 5 },
 ];
 
-export interface SubPlan { label: string; price: number; orig?: number }
+export const offerEnd = Date.parse("2027-01-05T18:15:00+05:45");
+export const spotifyOffer = () => Date.now() < offerEnd;
+export interface SubPlan { email?: boolean; label: string; price: number; orig?: number }
 export interface Subscription {
   name: string;
   brand: string;
@@ -196,11 +199,30 @@ export interface Subscription {
 }
 
 export const SUBSCRIPTIONS: Subscription[] = [
-  { name: "Netflix Subscription", brand: "Netflix", image: kanxoNetflix, note: "1 Month · HD / UHD · Account details sent on WhatsApp", hot: true, plans: [{ label: "Shared Account · 1 Screen · 1 Month", price: 390, orig: 500 }, { label: "Private Profile · 1 Screen · 1 Month", price: 555, orig: 800 }, { label: "Personal Account · 8 Screen · 1 Month", price: 1799, orig: 3600 }] },
-  { name: "Capcut Pro", brand: "Capcut", image: kanxoCapcut, note: "1 Month · Account details sent on WhatsApp", hot: true, plans: [{ label: "Capcut Pro · 1 Month", price: 555, orig: 960 }] },
-  { name: "Spotify Premium", brand: "Spotify", image: kanxoSpotify, note: "Pre-activated · Account sent on WhatsApp", hot: true, plans: [{ label: "1 Month · Pre-activated", price: 250, orig: 500 }, { label: "3 Month · Pre-activated", price: 555, orig: 1100 }] },
+  { name: "Netflix Subscription", brand: "Netflix", image: kanxoNetflix, note: "1 month · Account details via WhatsApp", hot: true, plans: [
+    { label: "Shared Profile · 1 Month", price: 299 },
+    { label: "Private Profile · 1 Screen · 1 Month", price: 450 },
+    { label: "Full Account · 5 Profiles · 1 Month", price: 1550 },
+  ] },
+  { name: "CapCut Pro", brand: "CapCut", image: kanxoCapcut, note: "1 month · Choose your own email or a ready account", hot: true, plans: [
+    { label: "Own Email · 1 Month", price: 499, email: true },
+    { label: "Pre-activated Account · 1 Month", price: 399 },
+  ] },
+  { name: "Spotify Premium", brand: "Spotify", image: kanxoSpotify, note: "Pre-activated account via WhatsApp", hot: true, plans: [
+    { label: "1 Month · Pre-activated", get price() { return spotifyOffer() ? 250 : 350; }, get orig() { return spotifyOffer() ? 350 : undefined; } },
+    { label: "3 Months · Pre-activated · 1 Month Warranty", price: 399 },
+  ] },
+  { name: "Amazon Prime Video", brand: "Prime Video", image: primeVideo, note: "Choose your duration and warranty · Delivery via WhatsApp", hot: true, plans: [
+    { label: "1 Month · No Warranty", price: 99 },
+    { label: "1 Month · Full Warranty", price: 150 },
+    { label: "6 Months · 1 Month Warranty", price: 299 },
+    { label: "1 Month · Full Account", price: 299 },
+  ] },
+  { name: "YouTube Premium", brand: "YouTube", image: kanxoYoutube, note: "1 month · Family group on your email or a full account", hot: true, plans: [
+    { label: "Own Email · Family Group · 1 Month", price: 150, email: true },
+    { label: "Full Account · Add 4 Members · 1 Month", price: 499 },
+  ] },
   { name: "Canva Pro", brand: "Canva", image: kanxoCanva, note: "Activated on your email", plans: [{ label: "Individual · Canva Pro 2.0 Plan · 3 Year (will add in group)", price: 299, orig: 999 }, { label: "Individual · Canva Pro AI Plan · 3 Year", price: 999, orig: 2499 }, { label: "Business · Canva Pro Business Plan · 1 Year", price: 1999, orig: 4999 }] },
-  { name: "YouTube Premium", brand: "YouTube", image: kanxoYoutube, note: "1 Month · Activated on your email · Ad-free, offline downloads, background play", plans: [{ label: "Own Email (will add in family group) · 1 Month", price: 199, orig: 349 }, { label: "Full Account (can add 4 members) · 1 Month", price: 499, orig: 999 }] },
 ];
 
 export const WHATSAPP_NUMBER = "9779840661406";
